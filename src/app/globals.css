@@ -1,26 +1,102 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Premium Dark Mode Colors (Zinc/Slate inspired for deep contrast) */
+  --background: #09090b;
+  --foreground: #fafafa;
+
+  --surface: #18181b;
+  --surface-elevated: #27272a;
+
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+
+  --border: #27272a;
+  --hover: #3f3f46;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  --disabled: #3f3f46;
+  --focus: #3b82f6;
+
+  /* Entity Accents */
+  --ai-tools: #3b82f6; /* Blue */
+  --agents: #a855f7; /* Purple */
+  --mcp: #f59e0b; /* Amber */
+  --models: #6366f1; /* Indigo */
+  --prompts: #10b981; /* Emerald */
+  --workflows: #06b6d4; /* Cyan */
+  --research: #f43f5e; /* Rose */
+  --news: #f97316; /* Orange */
+  --community: #14b8a6; /* Teal */
+  --enterprise: #64748b; /* Slate */
+  --collections: #8b5cf6; /* Violet */
+  --analytics: #0ea5e9; /* Sky */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-hover: var(--hover);
+
+  /* Shadcn UI compatibility aliases */
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface-elevated);
+  --color-popover-foreground: var(--foreground);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+
+  /* Semantic Entity Colors */
+  --color-ai-tools: var(--ai-tools);
+  --color-agents: var(--agents);
+  --color-mcp: var(--mcp);
+  --color-models: var(--models);
+  --color-prompts: var(--prompts);
+  --color-workflows: var(--workflows);
+  --color-research: var(--research);
+  --color-news: var(--news);
+  --color-community: var(--community);
+  --color-enterprise: var(--enterprise);
+  --color-collections: var(--collections);
+  --color-analytics: var(--analytics);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }

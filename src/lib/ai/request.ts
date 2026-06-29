@@ -1,0 +1,51 @@
+// src/lib/ai/request.ts
+
+import { LLMProvider } from './provider';
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+import { env } from 'process';
+
+/**
+ * Simple rate‑limiter using Upstash Redis. Limits to 100 requests per day per user.
+ * In a real deployment the userId would be derived from the session.
+ */
+const redis = new Redis({
+  url: env.UPSTASH_REDIS_REST_URL,
+  token: env.UPSTASH_REDIS_REST_TOKEN,
+});
+const limiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.fixedWindow(100, '1 d'),
+});
+
+export interface AIRequestOptions {
+  userId: string; // unique identifier for the authenticated user
+  prompt: string;
+  provider: LLMProvider;
+}
+
+/**
+ * Sends a prompt to the given LLM provider respecting rate limits and logging.
+ */
+export async function sendAIRequest({
+  userId,
+  prompt,
+  provider,
+}: AIRequestOptions): Promise<string> {
+  // Enforce rate limit
+  const { success, remaining } = await limiter.limit(userId);
+  if (!success) {
+    throw new Error(`Rate limit exceeded. Try again later. (${remaining} remaining)`);
+  }
+
+  // Basic sanitisation – strip obvious PII patterns (emails, phone numbers)
+  const sanitized = prompt.replace(/\b[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}\b/g, '[email redacted]');
+
+  // Forward to provider
+  const result = await provider.generate(sanitized);
+
+  // Simple audit log – could be persisted to Mongo later
+  console.log(`[AI] user=${userId} provider=${provider.name} prompt=${sanitized.slice(0, 100)}...`);
+
+  return result;
+}

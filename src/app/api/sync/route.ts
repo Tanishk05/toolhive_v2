@@ -1,3 +1,4 @@
+import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { SyncQueue } from '@/models/SyncQueue';
@@ -12,8 +13,9 @@ export async function GET(request: Request) {
     const deviceId = searchParams.get('deviceId');
     const lastSyncToken = searchParams.get('lastSyncToken');
 
-    // Mock Auth
-    const dummyUserId = '507f1f77bcf86cd799439011';
+    const sessionAuth = await auth();
+    if (!sessionAuth?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = sessionAuth.user.id;
 
     if (!deviceId) return errorResponse('deviceId is required', null, 400);
 
@@ -49,7 +51,9 @@ export async function POST(request: Request) {
     await connectToDatabase();
     const body = await request.json();
 
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
+    const sessionAuth = await auth();
+    if (!sessionAuth?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = sessionAuth.user.id; // Renamed for compatibility with existing code
 
     if (!body.deviceId || !body.mutations || !Array.isArray(body.mutations)) {
       return errorResponse('Invalid sync payload', null, 400);

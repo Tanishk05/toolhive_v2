@@ -14,6 +14,16 @@ import {
   IReview,
   Bookmark,
   IBookmark,
+  Tag,
+  ITag,
+  Company,
+  ICompany,
+  Blog,
+  IBlog,
+  Analytics,
+  IAnalytics,
+  ImportJob,
+  IImportJob,
 } from '@/models';
 
 // --- User Repository ---
@@ -117,5 +127,52 @@ export class BookmarkRepository extends BaseRepository<IBookmark> {
   async hasBookmarked(userId: string, targetId: string): Promise<boolean> {
     const bookmark = await this.findOne({ userId, targetId });
     return !!bookmark;
+  }
+}
+
+// --- Company Repository ---
+export class CompanyRepository extends BaseRepository<ICompany> {
+  constructor() {
+    super(Company);
+  }
+
+  async findBySlug(slug: string): Promise<ICompany | null> {
+    return this.findOne({ slug });
+  }
+}
+
+// --- Tag Repository ---
+export class TagRepository extends BaseRepository<ITag> {
+  constructor() {
+    super(Tag);
+  }
+
+  async findBySlug(slug: string): Promise<ITag | null> {
+    return this.findOne({ slug });
+  }
+}
+
+// --- Blog Repository ---
+export class BlogRepository extends BaseRepository<IBlog> {
+  constructor() {
+    super(Blog);
+  }
+
+  async findBySlug(slug: string): Promise<IBlog | null> {
+    return this.findOne({ slug, isDeleted: false });
+  }
+}
+
+// --- Analytics Repository ---
+export class AnalyticsRepository extends BaseRepository<IAnalytics> {
+  constructor() {
+    super(Analytics);
+  }
+}
+
+// --- ImportJob Repository ---
+export class ImportJobRepository extends BaseRepository<IImportJob> {
+  constructor() {
+    super(ImportJob);
   }
 }

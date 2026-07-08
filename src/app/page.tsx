@@ -1,7 +1,5 @@
 import * as React from 'react';
 import Link from 'next/link';
-import { PublicNav } from '@/components/layout/public-nav';
-import { Footer } from '@/components/layout/footer';
 import { UniversalSearch } from '@/components/search/UniversalSearch';
 import { EcosystemShowcase } from '@/components/landing/sections/EcosystemShowcase';
 import { NewsMagazine } from '@/components/landing/sections/NewsMagazine';
@@ -49,6 +47,7 @@ export default async function HomePage() {
   await connectToDatabase();
 
   const [
+    popularTools,
     trendingAgents,
     topModels,
     popularMCPs,
@@ -58,6 +57,11 @@ export default async function HomePage() {
     totalMCPs,
     articles,
   ] = await Promise.all([
+    Tool.find({ status: 'PUBLISHED' })
+      .sort({ popularityScore: -1, 'stats.views': -1 })
+      .limit(4)
+      .populate('createdBy', 'name')
+      .lean(),
     Agent.find({ status: 'PUBLISHED' })
       .sort({ downloads: -1, views: -1 })
       .limit(4)
@@ -95,13 +99,13 @@ export default async function HomePage() {
   };
 
   // Convert ObjectIds to strings to avoid Next.js serialization warnings
+  const serializedTools = popularTools.map((t) => JSON.parse(JSON.stringify(t)));
   const serializedAgents = trendingAgents.map((a) => JSON.parse(JSON.stringify(a)));
   const serializedModels = topModels.map((m) => JSON.parse(JSON.stringify(m)));
   const serializedMCPs = popularMCPs.map((m) => JSON.parse(JSON.stringify(m)));
 
   return (
     <div className="bg-background selection:bg-primary/30 min-h-screen">
-      <PublicNav />
       <main className="flex flex-col">
         {/* ── Hero: 100vh with Three.js Background ── */}
         <section className="relative min-h-[95vh] flex flex-col items-center justify-center pt-32 pb-16 overflow-hidden">
@@ -109,13 +113,6 @@ export default async function HomePage() {
 
           <div className="container px-6 mx-auto relative z-10 w-full">
             <div className="text-center max-w-5xl mx-auto mb-16">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold tracking-wide uppercase mb-8 backdrop-blur-md">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                </span>
-                ToolHive OS is now live
-              </div>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-8 leading-[1.05]">
                 The intelligence <br className="hidden md:block" />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-muted-foreground to-primary animate-gradient bg-300%">
@@ -148,6 +145,7 @@ export default async function HomePage() {
         {/* ── Dynamic Ecosystem Showcase ── */}
         <div className="container px-6 mx-auto">
           <EcosystemShowcase
+            popularTools={serializedTools}
             trendingAgents={serializedAgents}
             topModels={serializedModels}
             popularMCPs={serializedMCPs}
@@ -195,7 +193,6 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

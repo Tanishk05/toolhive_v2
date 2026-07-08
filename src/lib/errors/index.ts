@@ -13,8 +13,21 @@ export class APIError extends Error {
 }
 
 export const apiResponse = {
-  success: (data: any = null, message: string = 'Success') => {
-    return NextResponse.json({ success: true, message, data }, { status: 200 });
+  success: (data: any = null, message: string = 'Success', metadata: any = {}) => {
+    return NextResponse.json({ success: true, message, data, metadata }, { status: 200 });
+  },
+
+  paginated: (data: any[], pagination: any, message: string = 'Success', metadata: any = {}) => {
+    return NextResponse.json(
+      {
+        success: true,
+        message,
+        data,
+        pagination,
+        metadata: { timestamp: new Date().toISOString(), ...metadata },
+      },
+      { status: 200 }
+    );
   },
 
   created: (data: any = null, message: string = 'Created successfully') => {
@@ -60,6 +73,10 @@ export const apiResponse = {
         { success: false, error: error.code || 'API_ERROR', message: error.message },
         { status: error.statusCode }
       );
+    }
+
+    if ((error as any)?.code === 11000) {
+      return apiResponse.conflict('Resource already exists or duplicate key error');
     }
 
     return NextResponse.json(

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { PromptWorkspace } from '@/models/PromptWorkspace';
 import { PromptRelease } from '@/models/PromptRelease';
@@ -31,28 +32,31 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const userId = session.user.id;
     await connectToDatabase();
     const body = await request.json();
+    const { _id, createdBy, status, role, ...safeData } = body;
 
     const slug = slugify(body.title);
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
 
     // 1. Create Workspace
     const newWorkspace = new PromptWorkspace({
-      type: body.type || 'PROMPT',
+      type: safeData.type || 'PROMPT',
       title: body.title,
       slug,
-      description: body.description,
+      description: safeData.description,
       category: body.category,
-      createdBy: dummyUserId,
-      visibility: body.visibility || 'PUBLIC',
-      latestDraft: body.draft || {},
+      createdBy: userId,
+      visibility: safeData.visibility || 'PUBLIC',
+      latestDraft: safeData.draft || {},
     });
 
     await newWorkspace.save();
 
     // 2. Publish Release (if manifest provided)
-    if (body.manifest) {
+    if (safeData.manifest) {
       const validation = PromptValidator.validateManifest(body.manifest);
       const executionGraph = PromptCompiler.compileToExecutionManifest(body.manifest);
 
@@ -62,7 +66,7 @@ export async function POST(request: Request) {
         checksum: 'mock-sha-256-hash',
         manifest: body.manifest,
         executionManifest: executionGraph,
-        publishedBy: dummyUserId,
+        publishedBy: userId,
         qualityScore: validation.qualityScore,
         optimizationScore: validation.optimizationScore,
       });

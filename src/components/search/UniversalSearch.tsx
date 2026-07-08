@@ -187,7 +187,7 @@ export function UniversalSearch() {
       </motion.div>
 
       {/* Mode Tabs */}
-      <div className="flex gap-2 mt-6 overflow-x-auto pb-2 scrollbar-none justify-center">
+      <div className="flex gap-2 mt-6 overflow-x-auto pb-2 scrollbar-none justify-start md:justify-center px-4 md:px-0">
         {SEARCH_MODES.map((m) => (
           <button
             key={m.key}

@@ -14,14 +14,14 @@ export interface SuggestedAction {
 export function EmptyState({
   title,
   description,
-  icon = 'Inbox',
+  icon,
   action,
   suggestedActions = [],
 }: {
   title: string;
   description: string;
-  icon?: string;
-  action?: React.ReactNode;
+  icon?: any;
+  action?: React.ReactNode | any;
   suggestedActions?: SuggestedAction[];
 }) {
   return (

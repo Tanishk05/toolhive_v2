@@ -1,113 +1,136 @@
 import React from 'react';
 import Link from 'next/link';
+import { connectToDatabase } from '@/lib/db/mongoose';
+import { PromptWorkspace } from '@/models/PromptWorkspace';
+import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
+import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
+import { StickyDiscoveryBar } from '@/components/marketplace/StickyDiscoveryBar';
+import { EntityCard } from '@/components/marketplace/EntityCard';
+import { MarketplaceGrid, MarketplaceCarousel } from '@/components/marketplace/MarketplaceLayouts';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { Layout, Tag, Database, Server } from 'lucide-react';
 
 export const metadata = {
-  title: 'Prompts & Workflows | ToolHive',
-  description: 'The canonical marketplace for AI Prompts, Workflows, Templates, and Prompt Packs.',
+  title: 'The Prompt Library | ToolHive',
+  description:
+    'The largest collection of highly optimized, version-controlled prompts for top AI models.',
 };
 
-export default function PromptsRegistryPage() {
-  const trending = [
+export const revalidate = 60;
+
+export default async function PromptsMarketplacePage() {
+  await connectToDatabase();
+
+  const entities = await PromptWorkspace.find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ views: -1 })
+    .limit(20)
+    .lean();
+  const trending = entities.slice(0, 8);
+  const newEntities = await PromptWorkspace.find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .lean();
+
+  const filterGroups = [
     {
-      type: 'WORKFLOW',
-      title: 'Customer Support Triager',
-      model: 'Claude 3.5 Sonnet',
-      quality: 98,
-      slug: 'support-triager',
-    },
-    {
-      type: 'PACK',
-      title: 'Startup Founder Pack',
-      model: 'Multiple',
-      quality: 95,
-      slug: 'startup-pack',
-    },
-    {
-      type: 'PROMPT',
-      title: 'React Expert Coder',
-      model: 'GPT-4o',
-      quality: 92,
-      slug: 'react-coder',
+      id: 'category',
+      label: 'Category',
+      icon: 'LayoutGrid',
+      options: [
+        { label: 'Popular', value: 'popular' },
+        { label: 'Newest', value: 'newest' },
+      ],
     },
   ];
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24">
-      {/* Hero Section */}
-      <div className="text-center max-w-4xl mx-auto mb-20">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-          Intelligence, <span className="text-primary">Packaged.</span>
-        </h1>
-        <p className="text-xl text-muted-foreground mb-8">
-          Discover, version, and benchmark world-class Prompts, Workflows, and Templates. Stop
-          copy-pasting text and start composing intelligent pipelines.
-        </p>
-        <div className="flex justify-center gap-4">
-          <Link
-            href="/prompts/explore"
-            className="bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors"
-          >
-            Explore Ecosystem
-          </Link>
-          <button className="bg-muted text-foreground px-8 py-4 rounded-xl font-semibold hover:bg-muted/80 transition-colors">
-            Publish Workflow
-          </button>
-        </div>
-      </div>
-
-      {/* Trending Section */}
-      <section className="mb-20">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold">Trending Workflows & Packs</h2>
-          <Link href="/prompts/explore?sort=trending" className="text-primary hover:underline">
-            View all
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {trending.map((item, idx) => (
-            <Link key={idx} href={`/prompts/${item.slug}`}>
-              <div className="p-6 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-all hover:-translate-y-1 h-full flex flex-col group">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="text-xs font-semibold px-2 py-1 bg-muted rounded text-muted-foreground">
-                    {item.type}
-                  </div>
-                  <div className="text-xs font-semibold px-2 py-1 bg-green-500/10 text-green-500 rounded">
-                    Q-Score: {item.quality}
-                  </div>
-                </div>
-                <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-6 flex-1">
-                  Optimized for <span className="font-semibold text-foreground">{item.model}</span>.
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="mb-20">
-        <h2 className="text-3xl font-bold mb-8">Browse by Type</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { name: 'Prompts', desc: 'Single-node intelligence' },
-            { name: 'Workflows', desc: 'Multi-node visual chains' },
-            { name: 'Templates', desc: 'Reusable document structures' },
-            { name: 'Packs', desc: 'Curated workflow bundles' },
-          ].map((cat) => (
-            <div
-              key={cat.name}
-              className="p-6 rounded-xl border border-border/50 hover:bg-muted/50 transition-colors cursor-pointer text-center"
+    <MarketplaceLayout
+      hero={
+        <MarketplaceHero
+          title={
+            <>
+              The <span className="text-emerald-500">Prompt</span> Library
+            </>
+          }
+          description="The largest collection of highly optimized, version-controlled prompts for top AI models."
+          accentColor="text-emerald-500"
+          accentBg="bg-emerald-500"
+          searchPlaceholder="Search for coding, writing, or analysis prompts..."
+          primaryCta={{ label: 'Share Prompt', href: '/dashboard/prompts/new' }}
+          featuredCategories={['System Prompts', 'Few-Shot', 'Chain-of-Thought']}
+        />
+      }
+      discoveryBar={<StickyDiscoveryBar filters={filterGroups} accentColor="text-emerald-500" />}
+    >
+      {entities.length === 0 ? (
+        <EmptyState
+          icon="Server"
+          title="No prompts found"
+          description="Be the first to share a highly optimized prompt!"
+          action={
+            <Link
+              href="/dashboard/prompts/new"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-xl font-bold hover:brightness-110 transition-all"
             >
-              <div className="font-bold text-lg mb-2">{cat.name}</div>
-              <div className="text-sm text-muted-foreground">{cat.desc}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
+              Share Prompt
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <MarketplaceGrid
+            title="Trending"
+            action={
+              <Link
+                href="/prompts/explore"
+                className="text-emerald-500 hover:underline font-semibold text-sm"
+              >
+                View all trending
+              </Link>
+            }
+          >
+            {trending.map((item: any) => (
+              <EntityCard
+                key={item._id.toString()}
+                id={item._id.toString()}
+                name={item.name || item.title}
+                slug={item.slug}
+                basePath="/prompts"
+                description={item.description || item.shortDescription || ''}
+                logo={item.icon || item.logo}
+                pricing={item.pricing}
+                metrics={{
+                  views: item.views || item.popularityScore,
+                  rating: item.rating || item.ratings?.average,
+                  updatedAt: item.updatedAt || new Date(),
+                }}
+                accentColor="text-emerald-500"
+              />
+            ))}
+          </MarketplaceGrid>
+
+          {newEntities.length > 0 && (
+            <MarketplaceCarousel title="Recently Added" description="Discover the newest entries.">
+              {newEntities.map((item: any) => (
+                <EntityCard
+                  key={item._id.toString()}
+                  id={item._id.toString()}
+                  name={item.name || item.title}
+                  slug={item.slug}
+                  basePath="/prompts"
+                  description={item.description || item.shortDescription || ''}
+                  logo={item.icon || item.logo}
+                  pricing={item.pricing}
+                  metrics={{
+                    updatedAt: item.updatedAt || new Date(),
+                  }}
+                  accentColor="text-emerald-500"
+                />
+              ))}
+            </MarketplaceCarousel>
+          )}
+        </>
+      )}
+    </MarketplaceLayout>
   );
 }

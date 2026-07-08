@@ -1,3 +1,4 @@
+import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { CommunityPost } from '@/models/CommunityPost';
@@ -32,7 +33,9 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     const slug = slugify(body.title) + '-' + Math.random().toString(36).substring(2, 8);
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
+    const session = await auth();
+    if (!session?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = session.user.id; // Renamed for compatibility with existing code
 
     const newPost = new CommunityPost({
       type: body.type || 'DISCUSSION',

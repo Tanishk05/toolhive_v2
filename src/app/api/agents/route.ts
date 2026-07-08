@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { Agent } from '@/models/Agent';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { GraphBuilder } from '@/lib/intelligence/graph-builder';
 import { slugify } from '@/utils';
 import { successResponse, errorResponse } from '@/lib/api-response';
+import { sanitizePayload } from '@/lib/security/xss';
+import { auditLogger } from '@/lib/security/audit';
 
 export async function GET(request: Request) {
   try {
@@ -27,22 +30,22 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const userId = session.user.id;
     await connectToDatabase();
     const body = await request.json();
+    const { _id, createdBy, status, rating, downloads, role, ...unsafeData } = body;
+
+    // Sanitize any potentially malicious rich text/markdown inputs
+    const safeData = sanitizePayload(unsafeData, ['description', 'framework']);
 
     const slug = slugify(body.name);
 
-    // In a real app we'd attach the user ID from Auth.js session here
-    // const session = await auth();
-    // const userId = session?.user?.id;
-
-    // Using a dummy ObjectId for placeholder since Auth isn't strictly enforced in this mock
-    const dummyUserId = '507f1f77bcf86cd799439011';
-
     const newAgent = new Agent({
-      ...body,
+      ...safeData,
       slug,
-      createdBy: dummyUserId,
+      createdBy: userId,
       status: 'PUBLISHED', // Auto-publishing for demo
     });
 
@@ -50,6 +53,14 @@ export async function POST(request: Request) {
 
     // Automatically index the new Agent into the Universal Knowledge Graph!
     GraphBuilder.indexAgent(newAgent).catch(console.error);
+
+    await auditLogger.log({
+      actorId: userId,
+      action: 'CREATED',
+      targetEntityId: newAgent._id.toString(),
+      targetEntityType: 'AGENT',
+      ipAddress: request.headers.get('x-forwarded-for') ?? '127.0.0.1',
+    });
 
     return successResponse(newAgent, 201);
   } catch (error) {

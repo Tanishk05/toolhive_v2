@@ -83,11 +83,11 @@ export function KnowledgeGraph({ data }: { data?: GraphData }) {
           const bckgDimensions = [textWidth, fontSize].map((n) => n + fontSize * 0.2); // some padding
 
           ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-          // @ts-expect-error Type mismatch in external library
           ctx.fillRect(
             node.x - bckgDimensions[0] / 2,
             node.y - bckgDimensions[1] / 2,
-            ...bckgDimensions
+            bckgDimensions[0],
+            bckgDimensions[1]
           );
 
           ctx.textAlign = 'center';

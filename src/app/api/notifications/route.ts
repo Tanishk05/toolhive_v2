@@ -1,3 +1,4 @@
+import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { Notification } from '@/models/Notification';
@@ -7,7 +8,9 @@ export async function GET(request: Request) {
   try {
     await connectToDatabase();
 
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
+    const session = await auth();
+    if (!session?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = session.user.id; // Renamed for compatibility with existing code
     const { searchParams } = new URL(request.url);
     const unreadOnly = searchParams.get('unread') === 'true';
     const limit = parseInt(searchParams.get('limit') || '50', 10);
@@ -30,7 +33,9 @@ export async function PATCH(request: Request) {
     await connectToDatabase();
     const body = await request.json();
 
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
+    const session = await auth();
+    if (!session?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = session.user.id; // Renamed for compatibility with existing code
 
     if (!body.notificationIds || !Array.isArray(body.notificationIds)) {
       return errorResponse('Invalid payload', null, 400);

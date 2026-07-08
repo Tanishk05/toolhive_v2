@@ -14,12 +14,13 @@ export const metadata = {
   title: 'Edit Blog Post | ToolHive Admin',
 };
 
-export default async function BlogEditorPage({ params }: { params: { id: string } }) {
+export default async function BlogEditorPage({ params }: { params: Promise<{ id: string }> }) {
   await connectToDatabase();
+  const resolvedParams = await params;
 
   let blog = null;
-  if (params.id !== 'new') {
-    blog = await Blog.findById(params.id).lean();
+  if (resolvedParams.id !== 'new') {
+    blog = await Blog.findById(resolvedParams.id).lean();
     if (!blog) {
       notFound();
     }

@@ -2,21 +2,45 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Bot, Server, Brain, ArrowRight, Star } from 'lucide-react';
+import { Bot, Server, Brain, ArrowRight, Star, Activity } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface EcosystemShowcaseProps {
+  popularTools: any[];
   trendingAgents: any[];
   topModels: any[];
   popularMCPs: any[];
 }
 
 export function EcosystemShowcase({
+  popularTools,
   trendingAgents,
   topModels,
   popularMCPs,
 }: EcosystemShowcaseProps) {
   const SECTIONS = [
+    {
+      title: 'Popular AI Tools',
+      description: 'The most active and highly rated AI products in the ecosystem.',
+      link: '/tools',
+      icon: Activity, // Use a new icon, need to import Activity
+      layout: 'grid',
+      colorClass: 'text-ai-tools bg-ai-tools/10 border-ai-tools/20',
+      hoverBorder: 'hover:border-ai-tools/50',
+      tagBg: 'bg-ai-tools/10 text-ai-tools',
+      items:
+        popularTools && popularTools.length > 0
+          ? popularTools.map((t) => ({
+              name: t.name,
+              desc: t.shortDescription || t.tagline,
+              slug: t.isToolHiveOriginal ? t.slug.replace('toolhive-', '') : t.slug,
+              isToolHiveOriginal: t.isToolHiveOriginal,
+              tag: t.pricing || 'FREE',
+              stars: t.popularityScore ? `${t.popularityScore}` : 'New',
+              author: t.developerInfo?.name || t.createdBy?.name || 'Community',
+            }))
+          : null,
+    },
     {
       title: 'Trending Agents',
       description: 'Autonomous AI systems executing complex tasks across tools.',
@@ -126,7 +150,13 @@ export function EcosystemShowcase({
                   viewport={{ once: true, margin: '-100px' }}
                   transition={{ delay: i * 0.1, duration: 0.5, type: 'spring' }}
                 >
-                  <Link href={`${section.link}/${item.slug}`}>
+                  <Link
+                    href={
+                      item.isToolHiveOriginal
+                        ? `/studio/${item.slug}`
+                        : `${section.link}/${item.slug}`
+                    }
+                  >
                     <div
                       className={`group relative p-8 rounded-[2rem] bg-card/40 backdrop-blur-sm border border-border/50 ${section.hoverBorder} transition-all hover:-translate-y-2 cursor-pointer h-full flex flex-col overflow-hidden`}
                     >
@@ -175,7 +205,13 @@ export function EcosystemShowcase({
                   viewport={{ once: true, margin: '-100px' }}
                   transition={{ delay: i * 0.1, duration: 0.5, type: 'spring' }}
                 >
-                  <Link href={`${section.link}/${item.slug}`}>
+                  <Link
+                    href={
+                      item.isToolHiveOriginal
+                        ? `/studio/${item.slug}`
+                        : `${section.link}/${item.slug}`
+                    }
+                  >
                     <div
                       className={`group relative p-8 rounded-[2rem] bg-card/40 backdrop-blur-sm border border-border/50 ${section.hoverBorder} transition-all hover:-translate-y-2 cursor-pointer h-full flex flex-col`}
                     >

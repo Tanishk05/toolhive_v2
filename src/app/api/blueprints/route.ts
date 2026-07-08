@@ -1,3 +1,4 @@
+import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 import { Blueprint } from '@/models/Blueprint';
 import { connectToDatabase } from '@/lib/db/mongoose';
@@ -36,7 +37,9 @@ export async function POST(request: Request) {
     const slug = slugify(body.name);
 
     // Using a dummy ObjectId for placeholder
-    const dummyUserId = '507f1f77bcf86cd799439011';
+    const session = await auth();
+    if (!session?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = session.user.id; // Renamed for compatibility with existing code
 
     const newBlueprint = new Blueprint({
       ...body,

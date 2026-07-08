@@ -1,128 +1,194 @@
 import React from 'react';
 import Link from 'next/link';
+import { connectToDatabase } from '@/lib/db/mongoose';
+import { Agent } from '@/models/Agent';
+import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
+import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
+import { StickyDiscoveryBar } from '@/components/marketplace/StickyDiscoveryBar';
+import { EntityCard } from '@/components/marketplace/EntityCard';
+import { FrameworkExplorer } from '@/components/marketplace/FrameworkExplorer';
+import { MarketplaceGrid, MarketplaceCarousel } from '@/components/marketplace/MarketplaceLayouts';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { Layout, ShieldCheck, Tag, Bot } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export const metadata = {
-  title: 'AI Agent Marketplace | ToolHive',
-  description:
-    "Discover, compare, and install autonomous AI agents. The world's largest directory for CrewAI, AutoGen, LangGraph, and custom agents.",
+  title: 'AI Agent Marketplace',
+  description: 'Discover, compare, and install autonomous AI agents.',
 };
 
+export const revalidate = 60;
+
 export default async function AgentsMarketplacePage() {
-  // In a real implementation, we would fetch trending agents from the database here.
-  const trendingAgents = [
+  await connectToDatabase();
+
+  const agents = await Agent.find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ views: -1 })
+    .limit(20)
+    .lean();
+  const trendingAgents = agents.slice(0, 8);
+  const newAgents = await Agent.find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .lean();
+
+  const filterGroups = [
     {
-      name: 'Devin Clone',
-      framework: 'OpenDevin',
-      capabilities: ['Code Generation', 'DevOps'],
-      rating: 4.8,
+      id: 'framework',
+      label: 'Framework',
+      icon: 'LayoutGrid',
+      options: [
+        { label: 'CrewAI', value: 'crewai' },
+        { label: 'LangGraph', value: 'langgraph' },
+        { label: 'AutoGen', value: 'autogen' },
+        { label: 'Custom', value: 'custom' },
+      ],
     },
     {
-      name: 'ResearchGPT',
-      framework: 'LangGraph',
-      capabilities: ['Research', 'Data Analysis'],
-      rating: 4.9,
+      id: 'capabilities',
+      label: 'Capabilities',
+      icon: 'Bot',
+      options: [
+        { label: 'Code Generation', value: 'coding' },
+        { label: 'Research', value: 'research' },
+        { label: 'Data Analysis', value: 'data' },
+      ],
     },
-    { name: 'SalesBot', framework: 'CrewAI', capabilities: ['Sales', 'Email'], rating: 4.5 },
+  ];
+
+  const frameworks = [
+    {
+      name: 'CrewAI',
+      slug: 'crewai',
+      description: 'Multi-agent framework for complex tasks.',
+      entityCount: 420,
+      trending: true,
+    },
+    {
+      name: 'LangGraph',
+      slug: 'langgraph',
+      description: 'Stateful, robust agentic workflows.',
+      entityCount: 315,
+    },
+    {
+      name: 'AutoGen',
+      slug: 'autogen',
+      description: 'Conversational agent framework by Microsoft.',
+      entityCount: 280,
+    },
+    {
+      name: 'n8n',
+      slug: 'n8n',
+      description: 'Workflow automation with AI integrations.',
+      entityCount: 150,
+    },
   ];
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24">
-      {/* Hero Section */}
-      <div className="text-center max-w-4xl mx-auto mb-20">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-          The AI Agent <span className="text-primary">Marketplace</span>
-        </h1>
-        <p className="text-xl text-muted-foreground mb-8">
-          Discover, compare, and install autonomous agents. From local coding assistants to
-          enterprise sales fleets.
-        </p>
-        <div className="flex justify-center gap-4">
-          <Link
-            href="/agents/explore"
-            className="bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors"
-          >
-            Explore Agents
-          </Link>
-          <Link
-            href="/dashboard/agents/new"
-            className="bg-muted text-foreground px-8 py-4 rounded-xl font-semibold hover:bg-muted/80 transition-colors"
-          >
-            Publish an Agent
-          </Link>
-        </div>
+    <MarketplaceLayout
+      hero={
+        <MarketplaceHero
+          title={
+            <>
+              The <span className="text-purple-500">Agent</span> Marketplace
+            </>
+          }
+          description="Discover, compare, and install autonomous AI agents. The world's largest directory for CrewAI, AutoGen, and LangGraph."
+          accentColor="text-purple-500"
+          accentBg="bg-purple-500"
+          searchPlaceholder="Search agents by framework, capability..."
+          primaryCta={{ label: 'Deploy Agent', href: '/dashboard/agents/new' }}
+          featuredCategories={['Coding', 'Sales', 'Research', 'DevOps']}
+        />
+      }
+      discoveryBar={<StickyDiscoveryBar filters={filterGroups} accentColor="text-purple-500" />}
+    >
+      <div className="mb-24">
+        <FrameworkExplorer
+          title="Browse by Framework"
+          frameworks={frameworks}
+          basePath="/agents/explore?framework="
+          accentColor="text-purple-500"
+        />
       </div>
 
-      {/* Trending Agents */}
-      <section className="mb-32">
-        <div className="flex items-center justify-between mb-12">
-          <h2 className="text-4xl font-bold tracking-tight">Trending Agents</h2>
-          <Link
-            href="/agents/explore?sort=trending"
-            className="text-primary hover:underline font-semibold"
+      {agents.length === 0 ? (
+        <EmptyState
+          icon="Bot"
+          title="No agents found"
+          description="Our autonomous agents are currently being trained. Check back soon!"
+          action={
+            <Link
+              href="/dashboard/agents/new"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-xl font-bold hover:brightness-110 transition-all"
+            >
+              Create an Agent
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <MarketplaceGrid
+            title="Trending Agents"
+            action={
+              <Link
+                href="/agents/explore"
+                className="text-purple-500 hover:underline font-semibold text-sm"
+              >
+                View all trending
+              </Link>
+            }
           >
-            View all
-          </Link>
-        </div>
+            {trendingAgents.map((agent: any) => (
+              <EntityCard
+                key={agent._id.toString()}
+                id={agent._id.toString()}
+                name={agent.name}
+                slug={agent.slug}
+                basePath="/agents"
+                description={agent.description}
+                logo={agent.icon}
+                creator={agent.createdBy?.toString()}
+                framework={agent.framework}
+                capabilities={agent.capabilities}
+                pricing={agent.pricing}
+                isVerified={agent.verified}
+                metrics={{
+                  downloads: agent.downloads,
+                  views: agent.views,
+                  rating: agent.rating,
+                  updatedAt: agent.updatedAt || new Date(),
+                }}
+                accentColor="text-purple-500"
+              />
+            ))}
+          </MarketplaceGrid>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {trendingAgents.map((agent, idx) => (
-            <Link key={idx} href={`/agents/${agent.name.toLowerCase().replace(' ', '-')}`}>
-              <div className="p-8 rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md hover:border-primary/50 transition-all hover:-translate-y-1 hover:shadow-floating h-full flex flex-col group">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl">
-                    {agent.name.charAt(0)}
-                  </div>
-                  <div className="text-sm font-bold bg-accent px-3 py-1.5 rounded-lg border border-border/50 text-yellow-500 flex items-center gap-1">
-                    ★ {agent.rating}
-                  </div>
-                </div>
-                <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                  {agent.name}
-                </h3>
-                <p className="text-base text-muted-foreground mb-8 flex-1 leading-relaxed">
-                  Built with{' '}
-                  <span className="font-semibold text-foreground">{agent.framework}</span>.
-                </p>
-                <div className="flex flex-wrap gap-2 mt-auto pt-6 border-t border-border/50">
-                  {agent.capabilities.map((cap) => (
-                    <span
-                      key={cap}
-                      className="text-xs uppercase tracking-wider font-bold bg-background border border-border/50 px-3 py-1.5 rounded-lg text-muted-foreground"
-                    >
-                      {cap}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Framework Directory */}
-      <section className="mb-32">
-        <h2 className="text-4xl font-bold mb-12 tracking-tight">Browse by Framework</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[
-            'CrewAI',
-            'AutoGen',
-            'LangGraph',
-            'OpenHands',
-            'SmolAgents',
-            'n8n',
-            'Mastra',
-            'Custom',
-          ].map((framework) => (
-            <Link key={framework} href={`/agents/explore?framework=${framework}`}>
-              <div className="p-8 text-center rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-sm hover:border-primary/50 hover:bg-card transition-all hover:shadow-soft group">
-                <div className="font-bold text-lg group-hover:text-primary transition-colors">
-                  {framework}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </div>
+          {newAgents.length > 0 && (
+            <MarketplaceCarousel
+              title="Freshly Deployed"
+              description="The newest autonomous agents on the block."
+            >
+              {newAgents.map((agent: any) => (
+                <EntityCard
+                  key={agent._id.toString()}
+                  id={agent._id.toString()}
+                  name={agent.name}
+                  slug={agent.slug}
+                  basePath="/agents"
+                  description={agent.description}
+                  logo={agent.icon}
+                  framework={agent.framework}
+                  metrics={{
+                    updatedAt: agent.updatedAt || new Date(),
+                  }}
+                  accentColor="text-purple-500"
+                />
+              ))}
+            </MarketplaceCarousel>
+          )}
+        </>
+      )}
+    </MarketplaceLayout>
   );
 }

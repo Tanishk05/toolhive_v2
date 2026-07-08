@@ -1,22 +1,58 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export type RelationshipType =
+  | 'OWNS'
   | 'CREATED_BY'
+  | 'BELONGS_TO'
+  | 'HAS_TAG'
+  | 'USES'
+  | 'SUPPORTS'
+  | 'INTEGRATES_WITH'
+  | 'REQUIRES'
+  | 'DEPENDS_ON'
+  | 'RECOMMENDED_WITH'
+  | 'ALTERNATIVE_TO'
+  | 'COMPETES_WITH'
+  | 'SIMILAR_TO'
+  | 'EXTENDS'
+  | 'FORKED_FROM'
+  | 'WORKS_WITH'
   | 'USES_MODEL'
   | 'USES_API'
-  | 'ALTERNATIVE_TO'
-  | 'INTEGRATES_WITH'
-  | 'BELONGS_TO'
+  | 'USES_WORKFLOW'
+  | 'USES_PROMPT'
+  | 'DEPLOYED_ON'
+  | 'HOSTED_ON'
+  | 'AVAILABLE_ON'
+  | 'RELATED_TO'
+  | 'MENTIONED_IN'
+  | 'AUTHORED_BY'
+  | 'PART_OF'
+  | 'CONNECTED_TO'
+  | 'FAVORITED_BY'
+  | 'REVIEWED_BY'
+  | 'COLLECTED_IN'
   | 'TAGGED_WITH'
-  | 'APPEARS_IN'
-  | 'SUPPORTS';
+  | 'APPEARS_IN';
 
 export interface IRelationship extends Document {
   sourceId: mongoose.Types.ObjectId; // Reference to EntityIndex._id
   targetId: mongoose.Types.ObjectId; // Reference to EntityIndex._id
   type: RelationshipType;
   weight: number; // 1 to 10, indicates strength of relationship
-  metadata?: Record<string, any>;
+  metadata?: {
+    confidenceScore?: number;
+    strength?: string;
+    source?: string;
+    provider?: string;
+    verified?: boolean;
+    reason?: string;
+    evidence?: string;
+    version?: string;
+    status?: string;
+    futureAiConfidence?: number;
+    [key: string]: any;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,20 +65,55 @@ const RelationshipSchema = new Schema<IRelationship>(
       type: String,
       required: true,
       enum: [
+        'OWNS',
         'CREATED_BY',
+        'BELONGS_TO',
+        'HAS_TAG',
+        'USES',
+        'SUPPORTS',
+        'INTEGRATES_WITH',
+        'REQUIRES',
+        'DEPENDS_ON',
+        'RECOMMENDED_WITH',
+        'ALTERNATIVE_TO',
+        'COMPETES_WITH',
+        'SIMILAR_TO',
+        'EXTENDS',
+        'FORKED_FROM',
+        'WORKS_WITH',
         'USES_MODEL',
         'USES_API',
-        'ALTERNATIVE_TO',
-        'INTEGRATES_WITH',
-        'BELONGS_TO',
+        'USES_WORKFLOW',
+        'USES_PROMPT',
+        'DEPLOYED_ON',
+        'HOSTED_ON',
+        'AVAILABLE_ON',
+        'RELATED_TO',
+        'MENTIONED_IN',
+        'AUTHORED_BY',
+        'PART_OF',
+        'CONNECTED_TO',
+        'FAVORITED_BY',
+        'REVIEWED_BY',
+        'COLLECTED_IN',
         'TAGGED_WITH',
         'APPEARS_IN',
-        'SUPPORTS',
       ],
       index: true,
     },
     weight: { type: Number, default: 1 },
-    metadata: { type: Schema.Types.Mixed },
+    metadata: {
+      confidenceScore: { type: Number },
+      strength: { type: String },
+      source: { type: String },
+      provider: { type: String },
+      verified: { type: Boolean, default: false },
+      reason: { type: String },
+      evidence: { type: String },
+      version: { type: String },
+      status: { type: String },
+      futureAiConfidence: { type: Number },
+    },
   },
   {
     timestamps: true,

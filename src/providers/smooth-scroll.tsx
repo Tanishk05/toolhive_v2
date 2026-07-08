@@ -2,9 +2,11 @@
 
 import * as React from 'react';
 import { ReactLenis } from 'lenis/react';
+import { usePathname } from 'next/navigation';
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const [isReducedMotion, setIsReducedMotion] = React.useState(false);
+  const pathname = usePathname();
 
   React.useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +18,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     return () => mediaQuery.removeEventListener('change', onChange);
   }, []);
 
-  if (isReducedMotion) {
+  // Bypass smooth scrolling for users who prefer reduced motion
+  // AND for App-like interfaces like ToolHive Studio, where native nested scrolling is required
+  if (isReducedMotion || pathname?.startsWith('/studio')) {
     return <>{children}</>;
   }
 

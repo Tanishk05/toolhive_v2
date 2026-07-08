@@ -1,135 +1,136 @@
 import React from 'react';
 import Link from 'next/link';
+import { connectToDatabase } from '@/lib/db/mongoose';
+import { ModelWorkspace } from '@/models/ModelWorkspace';
+import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
+import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
+import { StickyDiscoveryBar } from '@/components/marketplace/StickyDiscoveryBar';
+import { EntityCard } from '@/components/marketplace/EntityCard';
+import { MarketplaceGrid, MarketplaceCarousel } from '@/components/marketplace/MarketplaceLayouts';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { Layout, Tag, Database, Server } from 'lucide-react';
 
 export const metadata = {
-  title: 'AI Models Hub & API Directory | ToolHive',
+  title: 'AI Models Hub | ToolHive',
   description:
-    "The world's most comprehensive hub for discovering, benchmarking, and comparing AI models and APIs from every major provider.",
+    'Discover, compare, and integrate the latest open-source and proprietary foundation models.',
 };
 
-export default function ModelsRegistryPage() {
-  const trending = [
+export const revalidate = 60;
+
+export default async function ModelsMarketplacePage() {
+  await connectToDatabase();
+
+  const entities = await ModelWorkspace.find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ views: -1 })
+    .limit(20)
+    .lean();
+  const trending = entities.slice(0, 8);
+  const newEntities = await ModelWorkspace.find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .lean();
+
+  const filterGroups = [
     {
-      type: 'LLM',
-      name: 'GPT-4o',
-      provider: 'OpenAI',
-      latency: '240ms',
-      context: '128K',
-      slug: 'gpt-4o',
-    },
-    {
-      type: 'LLM',
-      name: 'Claude 3.5 Sonnet',
-      provider: 'Anthropic',
-      latency: '210ms',
-      context: '200K',
-      slug: 'claude-3-5-sonnet',
-    },
-    {
-      type: 'EMBEDDING',
-      name: 'text-embedding-3-large',
-      provider: 'OpenAI',
-      latency: '80ms',
-      context: '8K',
-      slug: 'text-embedding-3-large',
-    },
-    {
-      type: 'IMAGE_GEN',
-      name: 'Flux.1 Pro',
-      provider: 'Black Forest Labs',
-      latency: '3.2s',
-      context: 'N/A',
-      slug: 'flux-1-pro',
+      id: 'category',
+      label: 'Category',
+      icon: 'LayoutGrid',
+      options: [
+        { label: 'Popular', value: 'popular' },
+        { label: 'Newest', value: 'newest' },
+      ],
     },
   ];
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24">
-      {/* Hero Section */}
-      <div className="text-center max-w-4xl mx-auto mb-20">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-          The <span className="text-primary">Intelligence</span> Directory.
-        </h1>
-        <p className="text-xl text-muted-foreground mb-8">
-          Discover, benchmark, and compare models and APIs from every major provider. Build your
-          intelligent ecosystem with confidence.
-        </p>
-        <div className="flex justify-center gap-4">
-          <Link
-            href="/models/compare"
-            className="bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors"
-          >
-            Compare Models
-          </Link>
-          <button className="bg-muted text-foreground px-8 py-4 rounded-xl font-semibold hover:bg-muted/80 transition-colors">
-            Submit Provider
-          </button>
-        </div>
-      </div>
-
-      {/* Trending Section */}
-      <section className="mb-20">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold">Trending Models</h2>
-          <Link href="/models/explore?sort=trending" className="text-primary hover:underline">
-            View all
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {trending.map((item, idx) => (
-            <Link key={idx} href={`/models/${item.slug}`}>
-              <div className="p-6 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-all hover:-translate-y-1 h-full flex flex-col group">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="text-xs font-semibold px-2 py-1 bg-muted rounded text-muted-foreground">
-                    {item.type}
-                  </div>
-                  <div className="text-xs font-semibold text-primary">{item.provider}</div>
-                </div>
-                <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
-                  {item.name}
-                </h3>
-                <div className="flex flex-col gap-2 mt-auto">
-                  <div className="flex justify-between text-sm text-muted-foreground">
-                    <span>Latency</span>
-                    <span className="font-mono text-foreground">{item.latency}</span>
-                  </div>
-                  <div className="flex justify-between text-sm text-muted-foreground">
-                    <span>Context</span>
-                    <span className="font-mono text-foreground">{item.context}</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Providers */}
-      <section className="mb-20">
-        <h2 className="text-3xl font-bold mb-8">Top Providers</h2>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          {[
-            'OpenAI',
-            'Anthropic',
-            'Google',
-            'Meta',
-            'Mistral',
-            'Cohere',
-            'xAI',
-            'DeepSeek',
-            'Groq',
-            'Together AI',
-          ].map((provider) => (
-            <div
-              key={provider}
-              className="p-4 rounded-xl border border-border/50 hover:bg-muted/50 transition-colors cursor-pointer text-center flex items-center justify-center min-h-24"
+    <MarketplaceLayout
+      hero={
+        <MarketplaceHero
+          title={
+            <>
+              AI <span className="text-indigo-500">Models</span> Hub
+            </>
+          }
+          description="Discover, compare, and integrate the latest open-source and proprietary foundation models."
+          accentColor="text-indigo-500"
+          accentBg="bg-indigo-500"
+          searchPlaceholder="Search models by parameter size, capability..."
+          primaryCta={{ label: 'Submit Model', href: '/dashboard/models/new' }}
+          featuredCategories={['LLMs', 'Vision', 'Audio', 'Embedding']}
+        />
+      }
+      discoveryBar={<StickyDiscoveryBar filters={filterGroups} accentColor="text-indigo-500" />}
+    >
+      {entities.length === 0 ? (
+        <EmptyState
+          icon="Server"
+          title="No models found"
+          description="The models are currently training. Check back soon!"
+          action={
+            <Link
+              href="/dashboard/models/new"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-xl font-bold hover:brightness-110 transition-all"
             >
-              <div className="font-bold text-lg">{provider}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
+              Submit Model
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <MarketplaceGrid
+            title="Trending"
+            action={
+              <Link
+                href="/models/explore"
+                className="text-indigo-500 hover:underline font-semibold text-sm"
+              >
+                View all trending
+              </Link>
+            }
+          >
+            {trending.map((item: any) => (
+              <EntityCard
+                key={item._id.toString()}
+                id={item._id.toString()}
+                name={item.name || item.title}
+                slug={item.slug}
+                basePath="/models"
+                description={item.description || item.shortDescription || ''}
+                logo={item.icon || item.logo}
+                pricing={item.pricing}
+                metrics={{
+                  views: item.views || item.popularityScore,
+                  rating: item.rating || item.ratings?.average,
+                  updatedAt: item.updatedAt || new Date(),
+                }}
+                accentColor="text-indigo-500"
+              />
+            ))}
+          </MarketplaceGrid>
+
+          {newEntities.length > 0 && (
+            <MarketplaceCarousel title="Recently Added" description="Discover the newest entries.">
+              {newEntities.map((item: any) => (
+                <EntityCard
+                  key={item._id.toString()}
+                  id={item._id.toString()}
+                  name={item.name || item.title}
+                  slug={item.slug}
+                  basePath="/models"
+                  description={item.description || item.shortDescription || ''}
+                  logo={item.icon || item.logo}
+                  pricing={item.pricing}
+                  metrics={{
+                    updatedAt: item.updatedAt || new Date(),
+                  }}
+                  accentColor="text-indigo-500"
+                />
+              ))}
+            </MarketplaceCarousel>
+          )}
+        </>
+      )}
+    </MarketplaceLayout>
   );
 }

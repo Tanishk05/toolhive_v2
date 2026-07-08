@@ -1,87 +1,138 @@
-import * as React from 'react';
-import { WorkflowService } from '@/services/workflow.service';
-import { WorkflowCard } from '@/components/shared/WorkflowCard';
-import { FilterSidebar } from '@/components/shared/FilterSidebar';
+import React from 'react';
+import Link from 'next/link';
+import { connectToDatabase } from '@/lib/db/mongoose';
+import { Workflow } from '@/models/content';
+import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
+import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
+import { StickyDiscoveryBar } from '@/components/marketplace/StickyDiscoveryBar';
+import { EntityCard } from '@/components/marketplace/EntityCard';
+import { MarketplaceGrid, MarketplaceCarousel } from '@/components/marketplace/MarketplaceLayouts';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { Layout, Tag, Database, Server } from 'lucide-react';
 
 export const metadata = {
-  title: 'AI Workflows & Automations',
-  description: 'Step-by-step AI workflows to automate your tasks and save time.',
+  title: 'AI Workflows | ToolHive',
+  description:
+    'Automate your business with pre-built AI pipelines, integrating agents, models, and tools.',
 };
 
-export default async function WorkflowsDirectoryPage(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const searchParams = await props.searchParams;
-  const workflowService = new WorkflowService();
+export const revalidate = 60;
 
-  const selectedDifficulty = searchParams.difficulty
-    ? (searchParams.difficulty as string).split(',')
-    : [];
+export default async function WorkflowsMarketplacePage() {
+  await connectToDatabase();
 
-  const query: any = {};
-  if (selectedDifficulty.length > 0) query.difficulty = { $in: selectedDifficulty };
-
-  const workflows = await workflowService.getWorkflows(query);
+  const entities = await (Workflow as any)
+    .find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ views: -1 })
+    .limit(20)
+    .lean();
+  const trending = entities.slice(0, 8);
+  const newEntities = await (Workflow as any)
+    .find({ status: { $in: ['PUBLISHED', 'BETA'] } })
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .lean();
 
   const filterGroups = [
     {
-      id: 'difficulty',
-      title: 'Difficulty',
+      id: 'category',
+      label: 'Category',
+      icon: 'LayoutGrid',
       options: [
-        { label: 'Beginner', value: 'BEGINNER' },
-        { label: 'Intermediate', value: 'INTERMEDIATE' },
-        { label: 'Advanced', value: 'ADVANCED' },
+        { label: 'Popular', value: 'popular' },
+        { label: 'Newest', value: 'newest' },
       ],
     },
   ];
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24">
-      <div className="mb-12">
-        <h1 className="text-4xl font-bold tracking-tight mb-4">AI Workflows</h1>
-        <p className="text-xl text-muted-foreground max-w-2xl">
-          Pre-built automation pipelines using the best AI tools. Save hours of manual work with
-          step-by-step guides.
-        </p>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-8">
-        <aside className="w-full lg:w-64 shrink-0">
-          <div className="sticky top-24">
-            <React.Suspense
-              fallback={
-                <div className="h-96 rounded-xl border border-dashed border-border/50 animate-pulse bg-muted/50" />
-              }
+    <MarketplaceLayout
+      hero={
+        <MarketplaceHero
+          title={
+            <>
+              AI <span className="text-cyan-500">Workflows</span>
+            </>
+          }
+          description="Automate your business with pre-built AI pipelines, integrating agents, models, and tools."
+          accentColor="text-cyan-500"
+          accentBg="bg-cyan-500"
+          searchPlaceholder="Search for marketing pipelines, dev workflows..."
+          primaryCta={{ label: 'Create Workflow', href: '/dashboard/workflows/new' }}
+          featuredCategories={['Marketing', 'DevOps', 'Sales', 'Support']}
+        />
+      }
+      discoveryBar={<StickyDiscoveryBar filters={filterGroups} accentColor="text-cyan-500" />}
+    >
+      {entities.length === 0 ? (
+        <EmptyState
+          icon="Server"
+          title="No workflows found"
+          description="Our community is building the first AI workflows. Check back soon!"
+          action={
+            <Link
+              href="/dashboard/workflows/new"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-xl font-bold hover:brightness-110 transition-all"
             >
-              <FilterSidebar groups={filterGroups} />
-            </React.Suspense>
-          </div>
-        </aside>
+              Create Workflow
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <MarketplaceGrid
+            title="Trending"
+            action={
+              <Link
+                href="/workflows/explore"
+                className="text-cyan-500 hover:underline font-semibold text-sm"
+              >
+                View all trending
+              </Link>
+            }
+          >
+            {trending.map((item: any) => (
+              <EntityCard
+                key={item._id.toString()}
+                id={item._id.toString()}
+                name={item.name || item.title}
+                slug={item.slug}
+                basePath="/workflows"
+                description={item.description || item.shortDescription || ''}
+                logo={item.icon || item.logo}
+                pricing={item.pricing}
+                metrics={{
+                  views: item.views || item.popularityScore,
+                  rating: item.rating || item.ratings?.average,
+                  updatedAt: item.updatedAt || new Date(),
+                }}
+                accentColor="text-cyan-500"
+              />
+            ))}
+          </MarketplaceGrid>
 
-        <main className="flex-1">
-          <div className="flex items-center justify-between mb-6">
-            <p className="text-muted-foreground">Showing {workflows.length} workflows</p>
-          </div>
-
-          {workflows.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {workflows.map((workflow: any) => (
-                <WorkflowCard key={workflow._id.toString()} workflow={workflow} />
+          {newEntities.length > 0 && (
+            <MarketplaceCarousel title="Recently Added" description="Discover the newest entries.">
+              {newEntities.map((item: any) => (
+                <EntityCard
+                  key={item._id.toString()}
+                  id={item._id.toString()}
+                  name={item.name || item.title}
+                  slug={item.slug}
+                  basePath="/workflows"
+                  description={item.description || item.shortDescription || ''}
+                  logo={item.icon || item.logo}
+                  pricing={item.pricing}
+                  metrics={{
+                    updatedAt: item.updatedAt || new Date(),
+                  }}
+                  accentColor="text-cyan-500"
+                />
               ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-24 text-center border rounded-xl border-dashed">
-              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                <span className="text-2xl">🔀</span>
-              </div>
-              <h3 className="text-xl font-semibold mb-2">No workflows found</h3>
-              <p className="text-muted-foreground max-w-md">
-                Try adjusting your filters to discover more workflows.
-              </p>
-            </div>
+            </MarketplaceCarousel>
           )}
-        </main>
-      </div>
-    </div>
+        </>
+      )}
+    </MarketplaceLayout>
   );
 }

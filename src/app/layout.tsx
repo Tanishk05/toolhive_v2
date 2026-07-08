@@ -92,6 +92,7 @@ import { FloatingDock } from '@/components/shared/FloatingDock';
 import { CommandPalette } from '@/components/shared/command-palette';
 import { StructuredData } from '@/components/seo/StructuredData';
 import { GoogleAnalytics } from '@next/third-parties/google';
+import { GlobalLayoutWrapper } from '@/components/layout/GlobalLayoutWrapper';
 
 export default function RootLayout({
   children,
@@ -116,23 +117,27 @@ export default function RootLayout({
         <StructuredData data={websiteSchema} />
 
         {/* Analytics Infrastructure */}
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || 'G-XXXXXXXXXX'} />
+        {process.env.NEXT_PUBLIC_GA_ID && process.env.NEXT_PUBLIC_GA_ID !== 'G-XXXXXXXXXX' && (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+        )}
 
-        <Script id="ms-clarity" strategy="afterInteractive">
-          {`
-            (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_ID || 'clarity-project-id'}");
-          `}
-        </Script>
+        {process.env.NEXT_PUBLIC_CLARITY_ID && (
+          <Script id="microsoft-clarity" strategy="afterInteractive">
+            {`
+              (function(c,l,a,r,i,t,y){
+                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_ID}");
+            `}
+          </Script>
+        )}
 
         <Providers>
           <Cursor />
           <FloatingDock />
           <CommandPalette />
-          {children}
+          <GlobalLayoutWrapper>{children}</GlobalLayoutWrapper>
         </Providers>
       </body>
     </html>

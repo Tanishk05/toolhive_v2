@@ -1,54 +1,50 @@
-import * as React from 'react';
-import { ToolService } from '@/services/tool.service';
-import { CategoryService } from '@/services/category.service';
-import { GlassCard } from '@/components/shared/cards';
-import { FilterSidebar } from '@/components/shared/FilterSidebar';
-import { Button } from '@/components/ui/button';
+import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Search } from 'lucide-react';
+import { connectToDatabase } from '@/lib/db/mongoose';
+import { Tool } from '@/models/content';
+import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
+import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
+import { StickyDiscoveryBar } from '@/components/marketplace/StickyDiscoveryBar';
+import { EntityCard } from '@/components/marketplace/EntityCard';
+import { MarketplaceGrid, MarketplaceCarousel } from '@/components/marketplace/MarketplaceLayouts';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { Layout, Filter, Tag, DollarSign, Database, Server } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export const metadata = {
   title: 'AI Tools Directory',
   description: 'Discover, compare, and organize the best AI tools for your workflow.',
 };
 
-export default async function ToolsDirectoryPage(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const searchParams = await props.searchParams;
-  const toolService = new ToolService();
-  const categoryService = new CategoryService();
+export const revalidate = 60;
 
-  const categories = await categoryService.getAllCategories();
+export default async function ToolsDirectoryPage() {
+  await connectToDatabase();
 
-  // Parse filters
-  const selectedCategories = searchParams.category
-    ? (searchParams.category as string).split(',')
-    : [];
-  const selectedPricing = searchParams.pricing ? (searchParams.pricing as string).split(',') : [];
-
-  // Map category slugs to IDs for the database query
-  const categoryIds = categories
-    .filter((c: any) => selectedCategories.includes(c.slug))
-    .map((c: any) => c._id.toString());
-
-  const query: any = {};
-  if (categoryIds.length > 0) query.categories = { $in: categoryIds };
-  if (selectedPricing.length > 0) query.pricing = { $in: selectedPricing };
-
-  const tools = await toolService.getTools(query);
-  // Let's assume we implement getTools soon, for now let's just use trending.
+  // Fetch real tools from the database
+  const tools = await Tool.find({ status: 'PUBLISHED' })
+    .sort({ popularityScore: -1 })
+    .limit(20)
+    .lean();
+  const trendingTools = tools.slice(0, 8);
+  const newTools = await Tool.find({ status: 'PUBLISHED' }).sort({ createdAt: -1 }).limit(6).lean();
 
   const filterGroups = [
     {
       id: 'category',
-      title: 'Categories',
-      options: categories.map((c: any) => ({ label: c.name, value: c.slug })),
+      label: 'Category',
+      icon: 'LayoutGrid',
+      options: [
+        { label: 'Writing', value: 'writing' },
+        { label: 'Video', value: 'video' },
+        { label: 'Audio', value: 'audio' },
+        { label: 'Design', value: 'design' },
+      ],
     },
     {
       id: 'pricing',
-      title: 'Pricing',
+      label: 'Pricing',
+      icon: 'DollarSign',
       options: [
         { label: 'Free', value: 'FREE' },
         { label: 'Freemium', value: 'FREEMIUM' },
@@ -59,105 +55,99 @@ export default async function ToolsDirectoryPage(props: {
   ];
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24">
-      <div className="mb-12">
-        <h1 className="text-4xl font-bold tracking-tight mb-4">AI Tools Directory</h1>
-        <p className="text-xl text-muted-foreground max-w-2xl">
-          Discover and compare the best artificial intelligence tools tailored for your specific use
-          cases.
-        </p>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-8">
-        {/* Sidebar */}
-        <aside className="w-full lg:w-64 shrink-0">
-          <div className="sticky top-24">
-            <React.Suspense
-              fallback={
-                <div className="h-96 rounded-xl border border-dashed border-border/50 animate-pulse bg-muted/50" />
-              }
+    <MarketplaceLayout
+      hero={
+        <MarketplaceHero
+          title={
+            <>
+              Discover <span className="text-blue-500">AI Tools</span>
+            </>
+          }
+          description="The ultimate directory of production-ready artificial intelligence tools, SaaS platforms, and APIs to accelerate your workflows."
+          accentColor="text-blue-500"
+          accentBg="bg-blue-500"
+          searchPlaceholder="Search over 10,000+ AI tools..."
+          primaryCta={{ label: 'Submit Tool', href: '/dashboard/tools/new' }}
+          featuredCategories={['Video Gen', 'LLMs', 'Audio', 'Coding']}
+        />
+      }
+      discoveryBar={<StickyDiscoveryBar filters={filterGroups} accentColor="text-blue-500" />}
+    >
+      {tools.length === 0 ? (
+        <EmptyState
+          icon="Database"
+          title="No tools published yet"
+          description="The ecosystem is waiting for the first tools to be published."
+          action={
+            <Link
+              href="/dashboard/tools/new"
+              className="bg-primary text-primary-foreground px-6 py-2 rounded-xl font-bold hover:brightness-110 transition-all"
             >
-              <FilterSidebar groups={filterGroups} />
-            </React.Suspense>
-          </div>
-        </aside>
+              Submit a Tool
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <MarketplaceGrid
+            title="Trending Tools"
+            action={
+              <Link
+                href="/tools/explore"
+                className="text-blue-500 hover:underline font-semibold text-sm"
+              >
+                View all trending
+              </Link>
+            }
+          >
+            {trendingTools.map((tool: any) => (
+              <EntityCard
+                key={tool._id.toString()}
+                id={tool._id.toString()}
+                name={tool.name}
+                slug={tool.slug}
+                basePath="/tools"
+                description={tool.shortDescription || tool.description}
+                logo={tool.logo}
+                pricing={tool.pricing}
+                capabilities={tool.features}
+                isOpenSource={tool.pricing === 'OPEN_SOURCE'}
+                isVerified={tool.verificationStatus === 'VERIFIED'}
+                metrics={{
+                  views: tool.popularityScore,
+                  rating: tool.ratings?.average,
+                  updatedAt: tool.updatedAt || new Date(),
+                }}
+                accentColor="text-blue-500"
+              />
+            ))}
+          </MarketplaceGrid>
 
-        {/* Content */}
-        <main className="flex-1">
-          <div className="flex items-center justify-between mb-8">
-            <p className="text-muted-foreground font-semibold">Showing {tools.length} results</p>
-            {/* Sort dropdown would go here */}
-          </div>
-
-          {tools.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-              {tools.map((tool: any) => (
-                <Link
+          {newTools.length > 0 && (
+            <MarketplaceCarousel
+              title="Recently Added"
+              description="Discover the newest tools hitting the market."
+            >
+              {newTools.map((tool: any) => (
+                <EntityCard
                   key={tool._id.toString()}
-                  href={`/tools/${tool.slug}`}
-                  className="block h-full"
-                >
-                  <GlassCard className="h-full flex flex-col transition-all hover:border-primary/50 hover:shadow-floating hover:-translate-y-1 p-8 rounded-[2rem]">
-                    <div className="flex items-start gap-4 mb-6">
-                      {tool.logo ? (
-                        <Image
-                          src={tool.logo}
-                          alt={tool.name}
-                          width={56}
-                          height={56}
-                          className="w-14 h-14 rounded-2xl object-cover bg-background"
-                        />
-                      ) : (
-                        <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl shrink-0">
-                          {tool.name.charAt(0)}
-                        </div>
-                      )}
-                      <div>
-                        <h3 className="font-bold text-xl mb-1 line-clamp-1">{tool.name}</h3>
-                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mt-2">
-                          <span className="px-2 py-1 rounded-md bg-accent border border-border/50">
-                            {tool.pricing}
-                          </span>
-                          <span className="flex items-center gap-1 text-yellow-500">
-                            ★ {tool.ratings?.average || 0}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-base text-muted-foreground leading-relaxed line-clamp-3 mb-6 flex-grow">
-                      {tool.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mt-auto pt-6 border-t border-border/50">
-                      {tool.tags?.slice(0, 3).map((tag: string) => (
-                        <span
-                          key={tag}
-                          className="text-xs uppercase tracking-wider font-bold text-muted-foreground bg-background px-3 py-1.5 rounded-lg border border-border/50"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </GlassCard>
-                </Link>
+                  id={tool._id.toString()}
+                  name={tool.name}
+                  slug={tool.slug}
+                  basePath="/tools"
+                  description={tool.shortDescription || tool.description}
+                  logo={tool.logo}
+                  pricing={tool.pricing}
+                  metrics={{
+                    updatedAt: tool.updatedAt || new Date(),
+                  }}
+                  accentColor="text-blue-500"
+                />
               ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-32 text-center border rounded-[2rem] border-dashed bg-card/40">
-              <div className="w-20 h-20 bg-muted/50 rounded-full flex items-center justify-center mb-6 border border-border">
-                <Search className="w-10 h-10 text-muted-foreground" />
-              </div>
-              <h3 className="text-2xl font-bold mb-3">No tools found</h3>
-              <p className="text-lg text-muted-foreground max-w-md mb-8">
-                We couldn't find any tools matching your current filters. Try adjusting your search
-                criteria.
-              </p>
-              <Button variant="outline" size="lg" asChild>
-                <Link href="/tools">Clear Filters</Link>
-              </Button>
-            </div>
+            </MarketplaceCarousel>
           )}
-        </main>
-      </div>
-    </div>
+        </>
+      )}
+    </MarketplaceLayout>
   );
 }

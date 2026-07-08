@@ -13,12 +13,13 @@ export const metadata = {
   title: 'Edit Tool | ToolHive Admin',
 };
 
-export default async function ToolEditorPage({ params }: { params: { id: string } }) {
+export default async function ToolEditorPage({ params }: { params: Promise<{ id: string }> }) {
   await connectToDatabase();
+  const resolvedParams = await params;
 
   let tool = null;
-  if (params.id !== 'new') {
-    tool = await Tool.findById(params.id).lean();
+  if (resolvedParams.id !== 'new') {
+    tool = await Tool.findById(resolvedParams.id).lean();
     if (!tool) {
       notFound();
     }

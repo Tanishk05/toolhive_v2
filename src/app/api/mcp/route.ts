@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { MCPWorkspace } from '@/models/MCPWorkspace';
 import { MCPRelease } from '@/models/MCPRelease';
 import { connectToDatabase } from '@/lib/db/mongoose';
@@ -27,28 +28,31 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const userId = session.user.id;
     await connectToDatabase();
     const body = await request.json();
+    const { _id, createdBy, status, role, ...safeData } = body;
 
     const slug = slugify(body.name);
 
     // Using a dummy ObjectId for placeholder
-    const dummyUserId = '507f1f77bcf86cd799439011';
 
     // 1. Create Workspace
     const newWorkspace = new MCPWorkspace({
-      name: body.name,
+      name: safeData.name,
       slug,
-      description: body.description,
+      description: safeData.description,
       repository: body.repository,
-      createdBy: dummyUserId,
-      visibility: body.visibility || 'PUBLIC',
+      createdBy: userId,
+      visibility: safeData.visibility || 'PUBLIC',
     });
 
     await newWorkspace.save();
 
     // 2. If a manifest is provided, publish an initial release
-    if (body.manifest) {
+    if (safeData.manifest) {
       const validation = MCPValidator.validateManifest(body.manifest);
       const security = SecurityScanner.scanManifest(body.manifest);
 
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
         version: '1.0.0',
         checksum: 'mock-sha-256-hash', // In reality, use crypto module
         manifest: body.manifest,
-        publishedBy: dummyUserId,
+        publishedBy: userId,
 
         compatibilityScore: validation.compatibilityScore,
         documentationScore: validation.documentationScore,

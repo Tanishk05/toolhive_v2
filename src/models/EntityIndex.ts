@@ -3,23 +3,61 @@ import mongoose, { Schema, Document } from 'mongoose';
 export type EntityType =
   | 'TOOL'
   | 'COMPANY'
-  | 'MODEL'
+  | 'ORGANIZATION'
+  | 'CATEGORY'
+  | 'SUBCATEGORY'
+  | 'TAG'
+  | 'FEATURE'
+  | 'PRICING_MODEL'
+  | 'PLATFORM'
+  | 'OPERATING_SYSTEM'
+  | 'PROGRAMMING_LANGUAGE'
+  | 'FRAMEWORK'
+  | 'LIBRARY'
+  | 'SDK'
   | 'API'
-  | 'PROMPT'
+  | 'AI_MODEL'
+  | 'LLM'
+  | 'VECTOR_DB'
+  | 'PROMPT_COLLECTION'
   | 'WORKFLOW'
+  | 'AUTOMATION_TEMPLATE'
+  | 'AGENT'
+  | 'MCP_SERVER'
+  | 'MARKETPLACE_ASSET'
+  | 'BROWSER_EXTENSION'
+  | 'DESKTOP_APP'
+  | 'MOBILE_APP'
+  | 'CLOUD_PROVIDER'
+  | 'INTEGRATION'
+  | 'INDUSTRY'
+  | 'USE_CASE'
+  | 'ROLE'
+  | 'SKILL'
+  | 'CERTIFICATION'
+  | 'COMMUNITY'
+  | 'EVENT'
+  | 'COURSE'
+  | 'BOOK'
+  | 'TUTORIAL'
+  | 'DOCUMENTATION'
+  | 'VIDEO'
+  | 'BLOG'
+  | 'AUTHOR'
+  | 'USER'
+  | 'TEAM'
+  | 'COLLECTION'
+  | 'REVIEW'
+  | 'COMPARISON'
+  | 'NEWS_ARTICLE'
+  | 'MODEL'
+  | 'PROMPT'
   | 'TEMPLATE'
   | 'PACK'
-  | 'AGENT'
-  | 'COLLECTION'
-  | 'USER'
-  | 'CATEGORY'
   | 'PROVIDER'
   | 'DEVELOPER'
-  | 'ORGANIZATION'
-  | 'TEAM'
   | 'PROJECT'
   | 'POST'
-  | 'MCP_SERVER'
   | 'BLUEPRINT';
 
 export interface IEntityIndex extends Document {
@@ -40,6 +78,8 @@ export interface IEntityIndex extends Document {
 
   tags: string[]; // For semantic similarity and easy search
 
+  isNative?: boolean; // True for ToolHive Studio applications
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -53,23 +93,61 @@ const EntityIndexSchema = new Schema<IEntityIndex>(
       enum: [
         'TOOL',
         'COMPANY',
-        'MODEL',
+        'ORGANIZATION',
+        'CATEGORY',
+        'SUBCATEGORY',
+        'TAG',
+        'FEATURE',
+        'PRICING_MODEL',
+        'PLATFORM',
+        'OPERATING_SYSTEM',
+        'PROGRAMMING_LANGUAGE',
+        'FRAMEWORK',
+        'LIBRARY',
+        'SDK',
         'API',
-        'PROMPT',
+        'AI_MODEL',
+        'LLM',
+        'VECTOR_DB',
+        'PROMPT_COLLECTION',
         'WORKFLOW',
+        'AUTOMATION_TEMPLATE',
+        'AGENT',
+        'MCP_SERVER',
+        'MARKETPLACE_ASSET',
+        'BROWSER_EXTENSION',
+        'DESKTOP_APP',
+        'MOBILE_APP',
+        'CLOUD_PROVIDER',
+        'INTEGRATION',
+        'INDUSTRY',
+        'USE_CASE',
+        'ROLE',
+        'SKILL',
+        'CERTIFICATION',
+        'COMMUNITY',
+        'EVENT',
+        'COURSE',
+        'BOOK',
+        'TUTORIAL',
+        'DOCUMENTATION',
+        'VIDEO',
+        'BLOG',
+        'AUTHOR',
+        'USER',
+        'TEAM',
+        'COLLECTION',
+        'REVIEW',
+        'COMPARISON',
+        'NEWS_ARTICLE',
+        'MODEL',
+        'PROMPT',
         'TEMPLATE',
         'PACK',
-        'AGENT',
-        'COLLECTION',
-        'USER',
-        'CATEGORY',
         'PROVIDER',
         'DEVELOPER',
-        'ORGANIZATION',
-        'TEAM',
         'PROJECT',
         'POST',
-        'MCP_SERVER',
         'BLUEPRINT',
       ],
       index: true,
@@ -87,6 +165,8 @@ const EntityIndexSchema = new Schema<IEntityIndex>(
     verified: { type: Boolean, default: false },
 
     tags: [{ type: String, index: true }],
+
+    isNative: { type: Boolean, default: false, index: true },
   },
   {
     timestamps: true,

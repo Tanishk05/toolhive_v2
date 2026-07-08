@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { ModelWorkspace } from '@/models/ModelWorkspace';
 import { ModelRelease } from '@/models/ModelRelease';
@@ -33,32 +34,35 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const userId = session.user.id;
     await connectToDatabase();
     const body = await request.json();
+    const { _id, createdBy, status, role, ...safeData } = body;
 
     const slug = slugify(body.name);
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
 
     // 1. Create Workspace
     const newWorkspace = new ModelWorkspace({
-      type: body.type || 'LLM',
-      name: body.name,
+      type: safeData.type || 'LLM',
+      name: safeData.name,
       slug,
-      description: body.description,
-      provider: body.provider,
-      createdBy: dummyUserId,
-      visibility: body.visibility || 'PUBLIC',
-      pricingModel: body.pricingModel || 'PAY_AS_YOU_GO',
-      latestDraft: body.draft || {},
+      description: safeData.description,
+      provider: safeData.provider,
+      createdBy: userId,
+      visibility: safeData.visibility || 'PUBLIC',
+      pricingModel: safeData.pricingModel || 'PAY_AS_YOU_GO',
+      latestDraft: safeData.draft || {},
     });
 
     await newWorkspace.save();
 
     // 2. Publish Release (if manifest provided)
-    if (body.manifest) {
+    if (safeData.manifest) {
       const validation = ModelValidator.validateManifest(body.manifest);
 
-      let benchmarkScores = body.benchmarks || [];
+      let benchmarkScores = safeData.benchmarks || [];
       const benchmarkData = BenchmarkEngine.normalizeScores(benchmarkScores);
 
       const newRelease = new ModelRelease({
@@ -67,7 +71,7 @@ export async function POST(request: Request) {
         checksum: 'mock-sha-256-hash',
         manifest: body.manifest,
         benchmarkScores,
-        publishedBy: dummyUserId,
+        publishedBy: userId,
         documentationScore: validation.documentationScore,
         compatibilityScore: validation.compatibilityScore,
         overallScore: validation.overallScore, // Simplified for mock

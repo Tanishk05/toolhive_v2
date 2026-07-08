@@ -1,6 +1,4 @@
 import * as React from 'react';
-import { PublicNav } from '@/components/layout/public-nav';
-import { Footer } from '@/components/layout/footer';
 import { GlassCard } from '@/components/shared/cards';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -13,7 +11,6 @@ export const metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PublicNav />
       <main className="flex min-h-screen flex-col pt-32 pb-24">
         <div className="container px-6 mx-auto max-w-lg">
           <div className="text-center mb-12">
@@ -55,7 +52,6 @@ export default function ContactPage() {
           </GlassCard>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

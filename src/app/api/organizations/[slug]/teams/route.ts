@@ -1,3 +1,4 @@
+import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { Organization } from '@/models/Organization';
@@ -31,7 +32,9 @@ export async function POST(request: Request, props: { params: Promise<{ slug: st
     if (!org) return errorResponse('Organization not found', null, 404);
 
     const slug = slugify(body.name) + '-' + Math.random().toString(36).substring(2, 6);
-    const dummyUserId = '507f1f77bcf86cd799439011'; // Mock Auth
+    const session = await auth();
+    if (!session?.user?.id) return errorResponse('Unauthorized', null, 401);
+    const dummyUserId = session.user.id; // Renamed for compatibility with existing code
 
     const newTeam = new Team({
       organizationId: org._id,

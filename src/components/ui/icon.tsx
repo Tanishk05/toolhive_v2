@@ -12,6 +12,8 @@ export interface IconProps extends React.SVGAttributes<SVGElement> {
 
 export const Icon = React.forwardRef<SVGSVGElement, IconProps>(
   ({ name, size = 24, className, ...props }, ref) => {
+    if (!name) return null;
+
     const LucideIcon = icons[name];
 
     if (!LucideIcon) {

@@ -1,6 +1,4 @@
 import * as React from 'react';
-import { PublicNav } from '@/components/layout/public-nav';
-import { Footer } from '@/components/layout/footer';
 
 export const metadata = {
   title: 'Cookie Policy - ToolHive',
@@ -10,7 +8,6 @@ export const metadata = {
 export default function CookiePolicyPage() {
   return (
     <>
-      <PublicNav />
       <main className="flex min-h-screen flex-col pt-32 pb-24">
         <div className="container px-6 mx-auto max-w-3xl">
           <h1 className="text-4xl font-bold tracking-tight mb-8">Cookie Policy</h1>
@@ -23,7 +20,6 @@ export default function CookiePolicyPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

@@ -35,8 +35,26 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isOnProtectedRoute =
-        nextUrl.pathname.startsWith('/dashboard') || nextUrl.pathname.startsWith('/settings');
+      const protectedRoutes = [
+        '/dashboard',
+        '/settings',
+        '/admin',
+        '/profile', // assuming this is a route based on prompt
+        '/collections/new',
+        '/collections/edit',
+        '/collections/manage',
+        '/saved',
+        '/premium',
+        '/marketplace/manage',
+        '/marketplace/publish',
+        '/agents/new',
+        '/agents/publish',
+        '/mcp/manage',
+        '/api/user',
+      ];
+      const isOnProtectedRoute = protectedRoutes.some((route) =>
+        nextUrl.pathname.startsWith(route)
+      );
 
       if (isOnProtectedRoute) {
         if (isLoggedIn) return true;

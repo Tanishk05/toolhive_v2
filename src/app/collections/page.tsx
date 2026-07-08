@@ -2,6 +2,8 @@ import * as React from 'react';
 import { CollectionService } from '@/services/collection.service';
 import { CollectionCard } from '@/components/shared/CollectionCard';
 import { Layers } from 'lucide-react';
+import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
+import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
 
 export const metadata = {
   title: 'AI Tool Collections',
@@ -16,19 +18,22 @@ export default async function CollectionsDirectoryPage() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24">
-      <div className="mb-12 text-center max-w-3xl mx-auto">
-        <div className="flex justify-center mb-6">
-          <div className="p-3 bg-primary/10 rounded-2xl text-primary">
-            <Layers className="h-8 w-8" />
-          </div>
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Curated Collections</h1>
-        <p className="text-xl text-muted-foreground">
-          Discover hand-picked stacks of AI tools curated by experts, founders, and the community.
-        </p>
-      </div>
-
+    <MarketplaceLayout
+      hero={
+        <MarketplaceHero
+          title={
+            <>
+              Curated <span className="text-primary">Collections</span>
+            </>
+          }
+          description="Discover hand-picked stacks of AI tools curated by experts, founders, and the community."
+          accentColor="text-primary"
+          accentBg="bg-primary"
+          showSearch={false}
+          primaryCta={{ label: 'Create Collection', href: '/dashboard/collections/new' }}
+        />
+      }
+    >
       <div className="max-w-6xl mx-auto">
         {collections.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -48,6 +53,6 @@ export default async function CollectionsDirectoryPage() {
           </div>
         )}
       </div>
-    </div>
+    </MarketplaceLayout>
   );
 }

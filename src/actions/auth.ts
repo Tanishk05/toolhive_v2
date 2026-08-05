@@ -10,6 +10,7 @@ import { headers } from 'next/headers';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { auditLogger } from '@/lib/security/audit';
+import { logger } from '@/lib/observability/logger';
 
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL || '';
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || '';
@@ -120,8 +121,9 @@ export async function registerAction(values: z.infer<typeof registerSchema>) {
     const tokenPayload = Buffer.from(JSON.stringify({ userId: newUser._id })).toString('base64');
 
     // In production: await resend.emails.send({ ... })
-    console.log(
-      `Mock Email sent to ${email}. Verification Link: /api/auth/verify-email?token=${tokenPayload}`
+    logger.info(
+      `Mock Email sent to ${email}. Verification Link: /api/auth/verify-email?token=${tokenPayload}`,
+      { source: 'auth_action' }
     );
 
     const ip = (await headers()).get('x-forwarded-for') ?? '127.0.0.1';
@@ -132,8 +134,8 @@ export async function registerAction(values: z.infer<typeof registerSchema>) {
     });
 
     return { success: 'Registration successful! Please check your email to verify your account.' };
-  } catch (error) {
-    console.error('Registration error:', error);
+  } catch (error: any) {
+    logger.error(`Registration error: ${error.message}`, { source: 'auth_action' });
     return { error: 'Internal Server Error' };
   }
 }

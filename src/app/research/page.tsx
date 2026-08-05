@@ -1,86 +1,100 @@
 import React from 'react';
-import { connectToDatabase } from '@/lib/db/mongoose';
-import { NewsArticle } from '@/models/NewsArticle';
-import { UnifiedLandingTemplate } from '@/components/layout/UnifiedLandingTemplate';
+import { Metadata } from 'next';
+import { ResearchService } from '@/services/observatory/research.service';
+import { ResearchHero } from '@/components/research/ResearchHero';
+import { ResearchPaperCard } from '@/components/research/ResearchPaperCard';
+import { TopTopicsSidebar } from '@/components/research/TopTopicsSidebar';
+import { FeaturedPapers } from '@/components/research/FeaturedPapers';
 import { EmptyState } from '@/components/shared/EmptyState';
 
-// Revalidate every 60 seconds
+export const metadata: Metadata = {
+  title: 'AI Research Observatory | ToolHive',
+  description:
+    'Discover the latest breakthrough papers in AI, machine learning, and neural architectures.',
+};
+
 export const revalidate = 60;
 
-export default async function ResearchPapersPage() {
-  await connectToDatabase();
+export default async function ResearchHubPage() {
+  // 1. Fetch Latest Papers from arXiv
+  const latestPapers = await ResearchService.getLatestPapers(30);
 
-  // Fetch some dynamic data based on the page context
-  const dynamicData = await NewsArticle.find({ categories: 'RESEARCH PAPERS' }).limit(3).lean();
+  // 2. Derive Featured Papers for the Sidebar (top 5 most recently updated or just the first 5)
+  const featuredPapers = latestPapers.slice(0, 5);
+
+  // 3. Aggregate Top Topics across the fetched arXiv papers
+  const topicCounts: Record<string, number> = {};
+  latestPapers.forEach((paper) => {
+    paper.categories.forEach((category) => {
+      topicCounts[category] = (topicCounts[category] || 0) + 1;
+    });
+  });
+
+  const topTopics = Object.entries(topicCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([topic, count]) => ({ _id: topic, count }));
+
+  // We don't need to serialize Mongoose objects anymore, they are plain objects
+  const serializedLatest = latestPapers.slice(5); // Show the rest in the main feed
+  const serializedFeatured = featuredPapers;
 
   return (
-    <UnifiedLandingTemplate
-      hero={{
-        title: 'Research Papers',
-        description:
-          'Discover the latest updates, resources, and integrations for Research Papers.',
-        badge: 'Research Papers Hub',
-        icon: 'FlaskConical',
-        accentBg: 'bg-news/10',
-        accentColor: 'text-news',
-      }}
-      features={[
-        {
-          title: 'Premium Integration',
-          description: 'Seamlessly connect and manage your operations.',
-          icon: 'Zap',
-        },
-        {
-          title: 'Real-time Analytics',
-          description: 'Monitor your activity and scale with confidence.',
-          icon: 'Activity',
-        },
-        {
-          title: 'Enterprise Security',
-          description: 'Bank-grade security and compliance out of the box.',
-          icon: 'ShieldCheck',
-        },
-      ]}
-      faqs={[
-        {
-          question: 'How do I get started?',
-          answer: 'Simply sign up or log into your dashboard to access this feature.',
-        },
-        {
-          question: 'Is this available on all plans?',
-          answer: 'Yes, basic access is included for everyone.',
-        },
-      ]}
-      cta={{
-        title: 'Ready to dive in?',
-        description: 'Join thousands of developers building the future of AI with ToolHive.',
-        primaryLabel: 'Get Started for Free',
-        primaryHref: '/register',
-      }}
-    >
-      <div className="max-w-5xl mx-auto px-4">
-        <h2 className="text-3xl font-bold mb-8">Latest in Research Papers</h2>
-        {dynamicData.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {dynamicData.map((item: any, i) => (
-              <div key={i} className="p-6 bg-card border border-border/50 rounded-2xl">
-                <h3 className="font-bold text-lg mb-2">{item.title}</h3>
-                <p className="text-muted-foreground">{item.summary}</p>
-              </div>
+    <div className="container mx-auto px-4 py-8 md:py-12 max-w-[1400px]">
+      <ResearchHero />
+
+      {serializedLatest.length > 0 || serializedFeatured.length > 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Main Feed Column (8/12) */}
+          <main className="lg:col-span-8 flex flex-col gap-6">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-2xl font-bold tracking-tight">Latest Submissions</h2>
+              <span className="text-sm font-medium text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                {serializedLatest.length} Papers
+              </span>
+            </div>
+
+            {serializedLatest.map((paper: any) => (
+              <ResearchPaperCard key={paper.id} paper={paper} />
             ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="Gathering Intelligence"
-            description="We are currently compiling the latest data and resources for Research Papers. Check back soon."
-            icon="Search"
-            suggestedActions={[
-              { label: 'Explore Tools', href: '/tools', icon: 'Wrench' },
-              { label: 'View Agents', href: '/agents', icon: 'Bot' },
-            ]}
-          />
-        )}
-      </div>
-    </UnifiedLandingTemplate>
+          </main>
+
+          {/* Sidebar Column (4/12) */}
+          <aside className="lg:col-span-4 flex flex-col gap-6">
+            <FeaturedPapers papers={serializedFeatured} />
+            <TopTopicsSidebar topics={topTopics} />
+
+            {/* Newsletter CTA */}
+            <div className="bg-primary/5 border border-primary/20 rounded-2xl p-6 mt-4">
+              <h3 className="font-bold text-lg mb-2 text-foreground">Weekly Intelligence</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Get the top 5 most important AI research papers delivered to your inbox every
+                Monday.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  placeholder="name@company.com"
+                  className="flex-1 rounded-lg bg-background border border-border/50 px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+                <button className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors">
+                  Join
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <EmptyState
+          title="Initializing Research Hub"
+          description="We are currently syncing with arXiv and major conferences to index the latest AI research. Check back shortly."
+          icon="FlaskConical"
+          suggestedActions={[
+            { label: 'View Trending Models', href: '/models', icon: 'Brain' },
+            { label: 'Go to Observatory', href: '/observatory', icon: 'Telescope' },
+          ]}
+        />
+      )}
+    </div>
   );
 }

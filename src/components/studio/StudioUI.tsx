@@ -26,10 +26,19 @@ export function SelectionCard({
   return (
     <div
       onClick={() => onChange(value)}
-      className={`relative p-4 rounded-xl border cursor-pointer transition-all group ${
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onChange(value);
+        }
+      }}
+      role="radio"
+      aria-checked={isSelected}
+      tabIndex={0}
+      className={`relative p-4 rounded-xl border cursor-pointer transition-all group min-h-[48px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
         isSelected
           ? 'bg-primary/5 border-primary/50 shadow-[0_0_15px_rgba(255,255,255,0.05)]'
-          : 'bg-white/[0.02] border-white/5 hover:border-white/20 hover:bg-white/5'
+          : 'bg-foreground/[0.02] border-border hover:border-foreground/20 hover:bg-foreground/5'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -37,7 +46,7 @@ export function SelectionCard({
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
             isSelected
               ? 'bg-primary text-primary-foreground'
-              : 'bg-white/5 text-muted-foreground group-hover:text-foreground'
+              : 'bg-foreground/5 text-muted-foreground group-hover:text-foreground'
           }`}
         >
           {Icon && <Icon className="w-4 h-4" />}
@@ -78,7 +87,7 @@ interface SegmentedControlProps {
 
 export function SegmentedControl({ options, value, onChange }: SegmentedControlProps) {
   return (
-    <div className="inline-flex bg-white/5 p-1 rounded-lg border border-white/5">
+    <div className="inline-flex bg-foreground/5 p-1 rounded-lg border border-border">
       {options.map((opt) => {
         const isSelected = value === opt.value;
         return (
@@ -92,7 +101,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
             {isSelected && (
               <motion.div
                 layoutId="segmented-control-bg"
-                className="absolute inset-0 bg-white/10 rounded-md border border-white/10 shadow-sm"
+                className="absolute inset-0 bg-foreground/10 rounded-md border border-foreground/10 shadow-sm"
                 initial={false}
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               />
@@ -130,7 +139,7 @@ export function SmartSlider({
       <div className="flex items-end justify-between mb-3">
         <span className="text-[14px] font-semibold text-foreground">{formatValue(value)}</span>
       </div>
-      <div className="relative h-1.5 bg-white/10 rounded-full cursor-pointer">
+      <div className="relative h-1.5 bg-foreground/10 rounded-full cursor-pointer">
         <div
           className="absolute h-full bg-primary rounded-full"
           style={{ width: `${percentage}%` }}
@@ -145,7 +154,7 @@ export function SmartSlider({
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
         />
         <div
-          className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-primary border-2 border-[#0A0A0A] rounded-full shadow-sm pointer-events-none transition-transform"
+          className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-primary border-2 border-background rounded-full shadow-sm pointer-events-none transition-transform"
           style={{ left: `calc(${percentage}% - 8px)` }}
         />
       </div>

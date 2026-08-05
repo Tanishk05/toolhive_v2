@@ -18,13 +18,11 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { connectToDatabase } from '@/lib/db/mongoose';
-import { Tool } from '@/models/content';
-import { Agent } from '@/models/Agent';
 import { ModelWorkspace } from '@/models/ModelWorkspace';
-import { MCPWorkspace } from '@/models/MCPWorkspace';
 import { NewsArticle } from '@/models/NewsArticle';
 import { User } from '@/models/core';
 import { formatDistanceToNow } from 'date-fns';
+import { getFeaturedItems, getEcosystemItems } from '@/lib/registry-client';
 
 export const metadata = {
   title: 'ToolHive — The AI Ecosystem Platform',
@@ -57,26 +55,14 @@ export default async function HomePage() {
     totalMCPs,
     articles,
   ] = await Promise.all([
-    Tool.find({ status: 'PUBLISHED' })
-      .sort({ popularityScore: -1, 'stats.views': -1 })
-      .limit(4)
-      .populate('createdBy', 'name')
-      .lean(),
-    Agent.find({ status: 'PUBLISHED' })
-      .sort({ downloads: -1, views: -1 })
-      .limit(4)
-      .populate('createdBy', 'name')
-      .lean(),
+    getFeaturedItems('TOOL', 4),
+    getFeaturedItems('AGENT', 4),
     ModelWorkspace.find({ visibility: 'PUBLIC' }).sort({ createdAt: -1 }).limit(4).lean(),
-    MCPWorkspace.find({ visibility: 'PUBLIC' })
-      .sort({ createdAt: -1 })
-      .limit(4)
-      .populate('createdBy', 'name')
-      .lean(),
-    Tool.countDocuments({ status: 'PUBLISHED' }),
-    Agent.countDocuments({ status: 'PUBLISHED' }),
+    getFeaturedItems('MCP', 4),
+    getEcosystemItems({ type: 'TOOL' }).then((items) => items.length),
+    getEcosystemItems({ type: 'AGENT' }).then((items) => items.length),
     User.countDocuments(),
-    MCPWorkspace.countDocuments({ visibility: 'PUBLIC' }),
+    getEcosystemItems({ type: 'MCP' }).then((items) => items.length),
     NewsArticle.find({ status: 'PUBLISHED' }).sort({ publishedAt: -1 }).limit(4).lean(),
   ]);
 
@@ -108,7 +94,7 @@ export default async function HomePage() {
     <div className="bg-background selection:bg-primary/30 min-h-screen">
       <main className="flex flex-col">
         {/* ── Hero: 100vh with Three.js Background ── */}
-        <section className="relative min-h-[95vh] flex flex-col items-center justify-center pt-32 pb-16 overflow-hidden">
+        <section className="relative min-h-[100vh] flex flex-col items-center justify-center pt-32 pb-16 overflow-hidden">
           <ThreeBackground />
 
           <div className="container px-6 mx-auto relative z-10 w-full">
@@ -183,7 +169,7 @@ export default async function HomePage() {
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </button>
                 </Link>
-                <Link href="/enterprise" className="w-full sm:w-auto">
+                <Link href="/contact" className="w-full sm:w-auto">
                   <button className="w-full sm:w-auto h-16 px-10 rounded-full bg-card border border-border/50 hover:bg-muted font-bold text-lg transition-colors shadow-sm">
                     Contact Sales
                   </button>

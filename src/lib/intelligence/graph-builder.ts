@@ -456,33 +456,6 @@ export class GraphBuilder {
   }
 
   /**
-   * Indexes a Research Paper into the Knowledge Graph.
-   */
-  static async indexResearchPaper(paper: any) {
-    try {
-      const entity = await graphService.upsertEntity({
-        entityId: paper._id.toString(),
-        type: 'POST', // Reuse POST type for research content
-        slug: paper.slug,
-        title: paper.title,
-        description: paper.abstract?.substring(0, 300) || paper.title,
-        tags: [...(paper.keywords || []), ...(paper.topics || []), 'research'],
-      });
-
-      // Link paper to related models
-      if (paper.relatedModels) {
-        paper.relatedModels.forEach((modelId: any) => {
-          // await graphService.createEdge(entity._id, modelId, 'RESEARCHES_MODEL');
-        });
-      }
-
-      return entity;
-    } catch (error) {
-      console.error('Failed to index Research Paper in Knowledge Graph:', error);
-    }
-  }
-
-  /**
    * Indexes a Tracked GitHub Repository into the Knowledge Graph.
    */
   static async indexTrackedRepository(repo: any) {

@@ -214,7 +214,7 @@ export function UniversalSearch() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="absolute top-[calc(100%+0.5rem)] left-0 right-0 bg-card/80 backdrop-blur-3xl border border-white/10 rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] max-h-[65vh] overflow-y-auto z-50 p-2"
+            className="absolute top-[calc(100%+0.5rem)] left-0 right-0 bg-card/80 backdrop-blur-3xl border border-border rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] max-h-[65vh] overflow-y-auto z-50 p-2"
           >
             {isLoading && (
               <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-4">

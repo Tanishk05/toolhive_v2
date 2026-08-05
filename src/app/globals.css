@@ -1,6 +1,64 @@
 @import 'tailwindcss';
 
 :root {
+  /* Premium Light Mode Colors (Zinc/Slate inspired for crisp contrast) */
+  --background: #ffffff;
+  --foreground: #09090b;
+
+  --surface: #fafafa;
+  --surface-elevated: #ffffff;
+
+  --primary: #09090b;
+  --primary-foreground: #fafafa;
+
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
+
+  --border: #e4e4e7;
+  --hover: #e4e4e7;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  --disabled: #e4e4e7;
+  --focus: #3b82f6;
+
+  /* Entity Accents */
+  --ai-tools: #3b82f6;
+  /* Blue */
+  --agents: #a855f7;
+  /* Purple */
+  --mcp: #f59e0b;
+  /* Amber */
+  --models: #6366f1;
+  /* Indigo */
+  --prompts: #10b981;
+  /* Emerald */
+  --workflows: #06b6d4;
+  /* Cyan */
+  --research: #f43f5e;
+  /* Rose */
+  --news: #f97316;
+  /* Orange */
+  --community: #14b8a6;
+  /* Teal */
+  --enterprise: #64748b;
+  /* Slate */
+  --collections: #8b5cf6;
+  /* Violet */
+  --analytics: #0ea5e9;
+  /* Sky */
+}
+
+.dark {
   /* Premium Dark Mode Colors (Zinc/Slate inspired for deep contrast) */
   --background: #09090b;
   --foreground: #fafafa;
@@ -32,18 +90,30 @@
   --focus: #3b82f6;
 
   /* Entity Accents */
-  --ai-tools: #3b82f6; /* Blue */
-  --agents: #a855f7; /* Purple */
-  --mcp: #f59e0b; /* Amber */
-  --models: #6366f1; /* Indigo */
-  --prompts: #10b981; /* Emerald */
-  --workflows: #06b6d4; /* Cyan */
-  --research: #f43f5e; /* Rose */
-  --news: #f97316; /* Orange */
-  --community: #14b8a6; /* Teal */
-  --enterprise: #64748b; /* Slate */
-  --collections: #8b5cf6; /* Violet */
-  --analytics: #0ea5e9; /* Sky */
+  --ai-tools: #3b82f6;
+  /* Blue */
+  --agents: #a855f7;
+  /* Purple */
+  --mcp: #f59e0b;
+  /* Amber */
+  --models: #6366f1;
+  /* Indigo */
+  --prompts: #10b981;
+  /* Emerald */
+  --workflows: #06b6d4;
+  /* Cyan */
+  --research: #f43f5e;
+  /* Rose */
+  --news: #f97316;
+  /* Orange */
+  --community: #14b8a6;
+  /* Teal */
+  --enterprise: #64748b;
+  /* Slate */
+  --collections: #8b5cf6;
+  /* Violet */
+  --analytics: #0ea5e9;
+  /* Sky */
 }
 
 @theme inline {
@@ -92,6 +162,7 @@
   * {
     border-color: var(--border);
   }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -99,4 +170,49 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* Safe area insets for notched devices (iPhone etc.) */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .bottom-safe {
+    bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Hide scrollbars on mobile while keeping scroll functional */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Optimized touch interactions */
+@layer base {
+  @media (pointer: coarse) {
+    .touch-manipulation {
+      touch-action: manipulation;
+    }
+  }
+}
+
+/* Smooth spin animation for loading states */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 3s linear infinite;
 }

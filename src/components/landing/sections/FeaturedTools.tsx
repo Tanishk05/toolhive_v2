@@ -40,7 +40,7 @@ export async function FeaturedTools() {
                 className="p-6 flex flex-col h-full group hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="flex justify-between items-start mb-4">
-                  <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center overflow-hidden">
+                  <div className="h-12 w-12 rounded-xl bg-foreground/5 flex items-center justify-center overflow-hidden">
                     {tool.logoUrl ? (
                       <img
                         src={tool.logoUrl}
@@ -51,7 +51,7 @@ export async function FeaturedTools() {
                       <Icon name="Box" size={24} className="text-muted-foreground" />
                     )}
                   </div>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground bg-white/5 px-2 py-1 rounded-full">
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground bg-foreground/5 px-2 py-1 rounded-full">
                     <Icon name="ArrowUp" size={14} />
                     {tool.upvotes || 0}
                   </div>
@@ -64,7 +64,7 @@ export async function FeaturedTools() {
                   {tool.categories?.slice(0, 2).map((cat: string) => (
                     <span
                       key={cat}
-                      className="text-xs px-2 py-1 rounded-md bg-white/5 text-muted-foreground"
+                      className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground"
                     >
                       {cat}
                     </span>
@@ -74,7 +74,7 @@ export async function FeaturedTools() {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-20 bg-white/5 border border-white/10 rounded-2xl border-dashed">
+          <div className="flex flex-col items-center justify-center py-20 bg-foreground/5 border border-border rounded-2xl border-dashed">
             <h3 className="text-xl font-semibold mb-2">Ecosystem is building...</h3>
             <p className="text-muted-foreground text-center max-w-md">
               We are currently curating the first batch of enterprise-grade AI tools. Check back

@@ -58,7 +58,7 @@ export function BusinessSolutions() {
           {SOLUTIONS.map((solution) => (
             <Link key={solution.name} href={`/solutions/${solution.name.toLowerCase()}`}>
               <GlassCard className="p-6 h-full flex flex-col items-center text-center hover:-translate-y-1 transition-all duration-300 group cursor-pointer">
-                <div className="h-12 w-12 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                <div className="h-12 w-12 rounded-full bg-foreground/5 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <Icon name={solution.icon} size={24} className="text-primary" />
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{solution.name}</h3>

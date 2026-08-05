@@ -108,7 +108,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 bg-card/50 backdrop-blur-sm border-white/10">
+        <Card className="col-span-4 bg-card/50 backdrop-blur-sm border-border">
           <CardHeader>
             <CardTitle>Platform Growth</CardTitle>
           </CardHeader>
@@ -120,7 +120,7 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-3 bg-card/50 backdrop-blur-sm border-white/10">
+        <Card className="col-span-3 bg-card/50 backdrop-blur-sm border-border">
           <CardHeader>
             <CardTitle>Content Distribution</CardTitle>
           </CardHeader>

@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { connectToDatabase } from '@/lib/db/mongoose';
-import { Tool } from '@/models/content';
+import { getEcosystemItems } from '@/lib/registry-client';
 import { MarketplaceLayout } from '@/components/marketplace/MarketplaceLayout';
 import { MarketplaceHero } from '@/components/marketplace/MarketplaceHero';
 import { StickyDiscoveryBar } from '@/components/marketplace/StickyDiscoveryBar';
@@ -19,15 +18,15 @@ export const metadata = {
 export const revalidate = 60;
 
 export default async function ToolsDirectoryPage() {
-  await connectToDatabase();
+  const allTools = await getEcosystemItems({ type: 'TOOL' });
 
-  // Fetch real tools from the database
-  const tools = await Tool.find({ status: 'PUBLISHED' })
-    .sort({ popularityScore: -1 })
-    .limit(20)
-    .lean();
-  const trendingTools = tools.slice(0, 8);
-  const newTools = await Tool.find({ status: 'PUBLISHED' }).sort({ createdAt: -1 }).limit(6).lean();
+  // Registry is already sorted by popularityScore based on our resolution logic
+  const trendingTools = allTools.slice(0, 8);
+
+  // For new tools, sort by createdAt descending
+  const newTools = [...allTools]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, 6);
 
   const filterGroups = [
     {
@@ -73,7 +72,7 @@ export default async function ToolsDirectoryPage() {
       }
       discoveryBar={<StickyDiscoveryBar filters={filterGroups} accentColor="text-blue-500" />}
     >
-      {tools.length === 0 ? (
+      {allTools.length === 0 ? (
         <EmptyState
           icon="Database"
           title="No tools published yet"
@@ -102,20 +101,17 @@ export default async function ToolsDirectoryPage() {
           >
             {trendingTools.map((tool: any) => (
               <EntityCard
-                key={tool._id.toString()}
-                id={tool._id.toString()}
+                key={tool.id}
+                id={tool.id}
                 name={tool.name}
                 slug={tool.slug}
                 basePath="/tools"
-                description={tool.shortDescription || tool.description}
+                description={tool.shortDescription}
                 logo={tool.logo}
                 pricing={tool.pricing}
-                capabilities={tool.features}
                 isOpenSource={tool.pricing === 'OPEN_SOURCE'}
-                isVerified={tool.verificationStatus === 'VERIFIED'}
                 metrics={{
-                  views: tool.popularityScore,
-                  rating: tool.ratings?.average,
+                  views: tool.views,
                   updatedAt: tool.updatedAt || new Date(),
                 }}
                 accentColor="text-blue-500"
@@ -130,12 +126,12 @@ export default async function ToolsDirectoryPage() {
             >
               {newTools.map((tool: any) => (
                 <EntityCard
-                  key={tool._id.toString()}
-                  id={tool._id.toString()}
+                  key={tool.id}
+                  id={tool.id}
                   name={tool.name}
                   slug={tool.slug}
                   basePath="/tools"
-                  description={tool.shortDescription || tool.description}
+                  description={tool.shortDescription}
                   logo={tool.logo}
                   pricing={tool.pricing}
                   metrics={{

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
+import { sanitizeHtml } from '@/lib/security/xss';
 
 export const LearningPath = () => {
   const [role, setRole] = React.useState('');
@@ -95,7 +96,9 @@ export const LearningPath = () => {
             <CardTitle>Your Personalized 30-Day Learning Path</CardTitle>
           </CardHeader>
           <CardContent className="prose dark:prose-invert max-w-none">
-            <div dangerouslySetInnerHTML={{ __html: result.replace(/\n/g, '<br/>') }} />
+            <div
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(result.replace(/\n/g, '<br/>')) }}
+            />
           </CardContent>
         </Card>
       )}

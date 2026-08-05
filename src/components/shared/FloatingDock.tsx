@@ -14,7 +14,6 @@ export function FloatingDock() {
   const lastScrollY = React.useRef(0);
 
   React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
@@ -66,7 +65,7 @@ export function FloatingDock() {
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={handleScrollToTop}
-                className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-background/80 backdrop-blur-xl border border-white/10 shadow-xl overflow-hidden"
+                className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-background/80 backdrop-blur-xl border border-border shadow-xl overflow-hidden"
               >
                 {/* Scroll Progress Ring */}
                 <svg className="absolute inset-0 h-full w-full -rotate-90 pointer-events-none">
@@ -100,7 +99,7 @@ export function FloatingDock() {
             )}
           </AnimatePresence>
 
-          <div className="flex flex-col gap-2 p-1.5 rounded-full bg-background/60 backdrop-blur-2xl border border-white/10 shadow-2xl">
+          <div className="flex flex-col gap-2 p-1.5 rounded-full bg-background/60 backdrop-blur-2xl border border-border shadow-2xl">
             <motion.button
               whileHover={{ scale: 1.1, backgroundColor: 'rgba(255,255,255,0.1)' }}
               whileTap={{ scale: 0.9 }}
@@ -109,6 +108,16 @@ export function FloatingDock() {
               title="Search (Cmd+K)"
             >
               <Icon name="Search" size={20} />
+            </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.1, backgroundColor: 'rgba(255,255,255,0.1)' }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => (window.location.href = '/free-tools')}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors"
+              title="Free Tools"
+            >
+              <Icon name="Wrench" size={20} />
             </motion.button>
 
             <motion.button

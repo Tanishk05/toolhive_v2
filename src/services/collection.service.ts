@@ -43,7 +43,7 @@ export class CollectionService {
 
   async getCollections(query: any = {}, options: any = { limit: 20 }) {
     await connectToDatabase();
-    return this.collectionRepo.find({ ...query, isDeleted: false, visibility: 'PUBLIC' }, options);
+    return this.collectionRepo.find({ ...query, status: 'PUBLISHED', isPublic: true }, options);
   }
 
   async getTrendingCollections(limit: number = 6) {
@@ -56,8 +56,8 @@ export class CollectionService {
     } catch (e) {}
 
     const collections = await this.collectionRepo.find(
-      { isDeleted: false, visibility: 'PUBLIC' },
-      { limit, sort: { likeCount: -1 }, populate: { path: 'ownerId', select: 'name image' } }
+      { status: 'PUBLISHED', isPublic: true },
+      { limit, sort: { upvotes: -1 }, populate: { path: 'userId', select: 'name image' } }
     );
 
     try {
@@ -70,8 +70,8 @@ export class CollectionService {
   async getUserCollections(userId: string) {
     await connectToDatabase();
     return this.collectionRepo.find(
-      { ownerId: userId, isDeleted: false },
-      { sort: { updatedAt: -1 }, populate: { path: 'tools', select: 'name logo' } }
+      { userId, status: { $ne: 'SOFT_DELETED' } },
+      { sort: { updatedAt: -1 }, populate: { path: 'toolIds', select: 'name logo' } }
     );
   }
 }

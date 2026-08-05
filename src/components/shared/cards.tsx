@@ -17,7 +17,7 @@ export const GlassCard = React.forwardRef<
   <motion.div
     ref={ref}
     className={cn(
-      'rounded-2xl border border-white/5 bg-background/40 text-card-foreground shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl relative overflow-hidden group',
+      'rounded-2xl border border-border bg-background/40 text-card-foreground shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl relative overflow-hidden group',
       className
     )}
     variants={VARIANTS.fade}
@@ -63,8 +63,8 @@ export interface ToolCardProps {
 export function ToolCard({ name, description, icon, category, isFeatured }: ToolCardProps) {
   return (
     <motion.div whileHover={HOVER_VARIANTS.lift} layout className="h-full">
-      <Card className="h-full flex flex-col group relative overflow-hidden border-border/40 bg-card/40 backdrop-blur-sm shadow-sm hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:border-white/10 transition-all duration-300 rounded-2xl">
-        <div className="absolute inset-0 rounded-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
+      <Card className="h-full flex flex-col group relative overflow-hidden border-border/40 bg-card/40 backdrop-blur-sm shadow-sm hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:border-foreground/10 transition-all duration-300 rounded-2xl">
+        <div className="absolute inset-0 rounded-2xl shadow-[inset_0_1px_1px_rgba(var(--foreground-rgb),0.05)] pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
         <CardHeader className="flex flex-row items-center justify-between pb-2 relative z-10">

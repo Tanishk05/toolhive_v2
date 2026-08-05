@@ -37,6 +37,25 @@ export const StackBuilderForm: React.FC<Props> = ({ onResult }) => {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
+  // Load saved state on mount
+  React.useEffect(() => {
+    const saved = localStorage.getItem('toolhive_stack_builder_draft');
+    if (saved) {
+      try {
+        setForm(JSON.parse(saved));
+      } catch (err) {
+        console.error('Failed to parse autosave data', err);
+      }
+    }
+  }, []);
+
+  // Autosave to localStorage on form changes
+  React.useEffect(() => {
+    if (Object.keys(form).length > 0) {
+      localStorage.setItem('toolhive_stack_builder_draft', JSON.stringify(form));
+    }
+  }, [form]);
+
   const handleChange = (field: keyof StackBuilderPayload, value: any) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };

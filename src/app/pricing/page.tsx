@@ -24,7 +24,7 @@ export default function PricingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             {/* Free Tier */}
-            <GlassCard className="p-8 border-white/5 flex flex-col h-full">
+            <GlassCard className="p-8 border-border flex flex-col h-full">
               <h2 className="text-2xl font-bold mb-2">Hobby</h2>
               <p className="text-muted-foreground mb-6">
                 Perfect for discovering tools and getting started.

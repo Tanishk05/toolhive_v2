@@ -27,7 +27,7 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <GlassCard className="p-8 w-full border-white/5 text-center">
+    <GlassCard className="p-8 w-full border-border text-center">
       {status === 'loading' && (
         <div className="py-4">
           <Icon name="LoaderCircle" className="h-8 w-8 animate-spin mx-auto text-primary mb-4" />
@@ -75,7 +75,7 @@ export default function VerifyEmailPage() {
   return (
     <React.Suspense
       fallback={
-        <GlassCard className="p-8 w-full border-white/5 text-center">
+        <GlassCard className="p-8 w-full border-border text-center">
           <div className="py-4">
             <Icon name="LoaderCircle" className="h-8 w-8 animate-spin mx-auto text-primary mb-4" />
             <h1 className="text-xl font-semibold">Loading...</h1>

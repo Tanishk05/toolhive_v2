@@ -55,14 +55,16 @@ const MEGA_MENU = {
       desc: 'Academic papers and analysis',
     },
     { name: 'Community', href: '/community', icon: 'Users', desc: 'Join the conversation' },
-    { name: 'Documentation', href: '/docs', icon: 'BookOpen', desc: 'API and SDK references' },
+    {
+      name: 'Free Utilities',
+      href: '/free-tools',
+      icon: 'Wrench',
+      desc: 'Developer & design tools',
+    },
   ],
 };
 
-const DIRECT_LINKS = [
-  { name: 'Enterprise', href: '/enterprise' },
-  { name: 'Pricing', href: '/pricing' },
-];
+const DIRECT_LINKS: { name: string; href: string }[] = [];
 
 export function PublicNav() {
   const { data: session, status } = useSession();

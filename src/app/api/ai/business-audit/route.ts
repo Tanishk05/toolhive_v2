@@ -2,13 +2,27 @@ import { NextResponse } from 'next/server';
 import { GeminiProvider } from '@/lib/ai/provider';
 import { env } from 'process';
 import { sendAIRequest } from '@/lib/ai/request';
+import { z } from 'zod';
+
+const schema = z.object({
+  description: z.string().min(10, 'Description must be at least 10 characters long').max(5000),
+});
 
 export async function POST(req: Request) {
   try {
-    const { description } = await req.json();
+    const body = await req.json();
+    const validated = schema.safeParse(body);
 
-    const prompt = `You are a high-level enterprise AI consultant. Based on the following business description: "${description}"
-    Generate a detailed AI Business Audit report that includes:
+    if (!validated.success) {
+      return NextResponse.json(
+        { success: false, error: validated.error.issues[0].message },
+        { status: 400 }
+      );
+    }
+
+    const { description } = validated.data;
+
+    const systemPrompt = `You are a high-level enterprise AI consultant. Generate a detailed AI Business Audit report that includes:
     1. Department Analysis
     2. Manual Work Detection
     3. Automation Opportunities
@@ -20,7 +34,8 @@ export async function POST(req: Request) {
     const provider = new GeminiProvider(env.GEMINI_API_KEY!);
     const result = await sendAIRequest({
       userId: 'anonymous',
-      prompt,
+      prompt: `Based on the following business description: "${description}"`,
+      systemPrompt,
       provider,
     });
 

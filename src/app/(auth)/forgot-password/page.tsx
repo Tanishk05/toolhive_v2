@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
 
   if (isSubmitted) {
     return (
-      <GlassCard className="p-8 w-full border-white/5 text-center">
+      <GlassCard className="p-8 w-full border-border text-center">
         <div className="flex justify-center mb-4">
           <div className="h-12 w-12 bg-success/10 text-success rounded-full flex items-center justify-center">
             <Icon name="CircleCheck" size={24} />
@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <GlassCard className="p-8 w-full border-white/5">
+    <GlassCard className="p-8 w-full border-border">
       <div className="flex flex-col space-y-2 text-center mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Forgot password?</h1>
         <p className="text-sm text-muted-foreground">

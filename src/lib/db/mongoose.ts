@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { logger } from '@/lib/observability/logger';
 
 // Define the cached connection type
 interface MongooseCache {
@@ -34,11 +35,11 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     cached.promise = mongoose
       .connect(uri, opts)
       .then((mongooseInstance) => {
-        console.log('✅ Connected to MongoDB');
+        logger.info('Connected to MongoDB');
         return mongooseInstance;
       })
       .catch((err) => {
-        console.error('❌ MongoDB connection error:', err);
+        logger.error('MongoDB connection error:', err);
         throw err;
       });
   }

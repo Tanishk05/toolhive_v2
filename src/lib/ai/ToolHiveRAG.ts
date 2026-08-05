@@ -68,14 +68,16 @@ export class ToolHiveRAG {
     return 'GENERAL';
   }
 
-  /**
-   * Retrieves relevant structured data from MongoDB based on the query and intent.
-   */
   private async retrieveKnowledge(query: string, intent: string): Promise<any[]> {
-    // In a full implementation, this would use Atlas Vector Search alongside text search.
-    // For this architectural phase, we simulate a text search against the EntityIndex.
+    // Sanitize query for MongoDB text search (prevent operator injection)
+    const sanitizedQuery = query.replace(/[\$]/g, '').trim();
+
+    if (!sanitizedQuery) {
+      return [];
+    }
+
     try {
-      const results = await EntityIndex.find({ $text: { $search: query } })
+      const results = await EntityIndex.find({ $text: { $search: sanitizedQuery } })
         .select('title slug description tags type pricing popularity qualityScore')
         .limit(5)
         .lean()

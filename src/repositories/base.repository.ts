@@ -25,16 +25,19 @@ export class BaseRepository<T extends Document> {
     return document.save(options);
   }
 
-  async findById(id: string, options?: any): Promise<T | null> {
-    return this.model.findById(id, null, options).exec();
+  async findById(id: string, options: any = {}): Promise<T | null> {
+    options.lean = options.lean ?? true;
+    return this.model.findById(id, null, options).exec() as Promise<T | null>;
   }
 
-  async findOne(filter: Record<string, any>, options?: any): Promise<T | null> {
-    return this.model.findOne(filter, null, options).exec();
+  async findOne(filter: Record<string, any>, options: any = {}): Promise<T | null> {
+    options.lean = options.lean ?? true;
+    return this.model.findOne(filter, null, options).exec() as Promise<T | null>;
   }
 
-  async find(filter: Record<string, any>, options?: any): Promise<T[]> {
-    return this.model.find(filter, null, options).exec();
+  async find(filter: Record<string, any>, options: any = {}): Promise<T[]> {
+    options.lean = options.lean ?? true;
+    return this.model.find(filter, null, options).exec() as Promise<T[]>;
   }
 
   async updateById(
@@ -107,12 +110,18 @@ export class BaseRepository<T extends Document> {
     page: number = 1,
     limit: number = 20,
     sortOptions?: Record<string, 1 | -1>,
-    options?: any
+    options: any = {}
   ): Promise<PaginationResult<T>> {
     const skip = (page - 1) * limit;
+    options.lean = options.lean ?? true;
 
     const [data, total] = await Promise.all([
-      this.model.find(filter, null, options).sort(sortOptions).skip(skip).limit(limit).exec(),
+      this.model
+        .find(filter, null, options)
+        .sort(sortOptions as any)
+        .skip(skip)
+        .limit(limit)
+        .exec() as Promise<T[]>,
       this.model.countDocuments(filter).exec(),
     ]);
 
@@ -133,9 +142,10 @@ export class BaseRepository<T extends Document> {
     limit: number = 20,
     sortField: string = 'createdAt',
     sortOrder: 1 | -1 = -1,
-    options?: any
+    options: any = {}
   ): Promise<PaginationResult<T>> {
     const query = { ...filter };
+    options.lean = options.lean ?? true;
 
     if (cursor) {
       try {
@@ -147,11 +157,11 @@ export class BaseRepository<T extends Document> {
       }
     }
 
-    const data = await this.model
+    const data = (await this.model
       .find(query, null, options)
       .sort({ [sortField]: sortOrder })
       .limit(limit)
-      .exec();
+      .exec()) as T[];
 
     const total = await this.model.countDocuments(filter).exec();
 

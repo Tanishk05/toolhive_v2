@@ -1,21 +1,19 @@
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { SecurityAdvisory } from '@/models/SecurityAdvisory';
+import { SecurityService } from '@/services/observatory';
 import { GraphBuilder } from '@/lib/intelligence/graph-builder';
 import { slugify } from '@/utils';
 import { successResponse, errorResponse } from '@/lib/api-response';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 600; // 10 minutes ISR
+
 export async function GET(request: Request) {
   try {
-    await connectToDatabase();
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
-    const severity = searchParams.get('severity');
+    const limit = parseInt(searchParams.get('limit') || '10', 10);
 
-    const query: any = { status: 'ACTIVE' };
-    if (severity) query.severity = severity;
-
-    const advisories = await SecurityAdvisory.find(query).sort({ publishedAt: -1 }).limit(limit);
-
+    const advisories = await SecurityService.getAdvisories(Math.min(limit, 25));
     return successResponse(advisories);
   } catch (error) {
     return errorResponse('Failed to fetch security advisories', error);

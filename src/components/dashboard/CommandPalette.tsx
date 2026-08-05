@@ -11,7 +11,11 @@ import {
   History,
   Settings,
   User as UserIcon,
+  Wrench,
+  Sparkles,
 } from 'lucide-react';
+import { FREE_TOOLS } from '@/config/free-tools';
+import { REGISTRY_ITEMS } from '@/registry';
 
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false);
@@ -77,6 +81,39 @@ export function CommandPalette() {
               >
                 <Search className="h-4 w-4" /> Discover Ecosystem
               </Command.Item>
+            </Command.Group>
+
+            <Command.Group
+              heading="Free Tools"
+              className="text-xs font-semibold text-muted-foreground p-2 mt-2"
+            >
+              {FREE_TOOLS.map((tool) => (
+                <Command.Item
+                  key={tool.slug}
+                  onSelect={() => runCommand(() => router.push(`/free-tools/${tool.slug}`))}
+                  className="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-foreground hover:bg-accent cursor-pointer aria-selected:bg-accent aria-selected:text-primary"
+                >
+                  <Wrench className="h-4 w-4" /> {tool.name}
+                </Command.Item>
+              ))}
+            </Command.Group>
+
+            <Command.Group
+              heading="Ecosystem Registry"
+              className="text-xs font-semibold text-muted-foreground p-2 mt-2"
+            >
+              {REGISTRY_ITEMS.map((item) => (
+                <Command.Item
+                  key={item.id}
+                  onSelect={() =>
+                    runCommand(() => router.push(`/${item.type.toLowerCase()}s/${item.slug}`))
+                  }
+                  className="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-foreground hover:bg-accent cursor-pointer aria-selected:bg-accent aria-selected:text-primary"
+                >
+                  <Sparkles className="h-4 w-4" /> {item.name}
+                  <span className="ml-auto text-xs opacity-50">{item.type}</span>
+                </Command.Item>
+              ))}
             </Command.Group>
 
             <Command.Group

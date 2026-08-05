@@ -37,6 +37,7 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const protectedRoutes = [
         '/dashboard',
+        '/studio',
         '/settings',
         '/admin',
         '/profile', // assuming this is a route based on prompt

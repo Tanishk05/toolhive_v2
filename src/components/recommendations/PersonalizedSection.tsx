@@ -4,15 +4,18 @@ import React, { useEffect, useState } from 'react';
 import { ExplainableRecommendationCard } from './ExplainableRecommendationCard';
 import { Compass } from 'lucide-react';
 
+import { useSession } from 'next-auth/react';
+
 export function PersonalizedSection() {
+  const { data: session } = useSession();
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchRecs() {
       try {
-        // Fetch recommendations for the default mock user
-        const res = await fetch('/api/recommendations?userId=anonymous_user_1&limit=4');
+        const userId = session?.user?.id || 'anonymous_user_1';
+        const res = await fetch(`/api/recommendations?userId=${userId}&limit=4`);
         const data = await res.json();
         if (data.success && data.data.recommendations) {
           setRecommendations(data.data.recommendations);
@@ -24,7 +27,7 @@ export function PersonalizedSection() {
       }
     }
     fetchRecs();
-  }, []);
+  }, [session?.user?.id]);
 
   if (loading) {
     return (

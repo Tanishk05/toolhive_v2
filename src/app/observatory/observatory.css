@@ -1,0 +1,413 @@
+/* Observatory Module Styles — Premium Intelligence Dashboard */
+
+/* ─── Live Pulse Indicator ──────────────────────────────────────────────── */
+@keyframes obs-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+.obs-pulse {
+  animation: obs-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ─── Number Counter Fade-In ────────────────────────────────────────────── */
+@keyframes obs-count-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.obs-count-up {
+  animation: obs-count-up 0.5s ease-out forwards;
+}
+
+/* ─── Skeleton Shimmer ──────────────────────────────────────────────────── */
+@keyframes obs-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.obs-skeleton {
+  background: linear-gradient(90deg, var(--muted) 25%, var(--border) 50%, var(--muted) 75%);
+  background-size: 200% 100%;
+  animation: obs-shimmer 1.8s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+/* ─── Card Styles ───────────────────────────────────────────────────────── */
+.obs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+.obs-card:hover {
+  border-color: var(--muted-foreground);
+  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.12);
+}
+.dark .obs-card:hover {
+  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.5);
+}
+
+.obs-card-featured {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.obs-card-featured::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
+}
+.obs-card-featured:hover {
+  border-color: #6366f1;
+  box-shadow: 0 8px 32px -8px rgba(99, 102, 241, 0.2);
+}
+
+/* ─── Glass Effect ──────────────────────────────────────────────────────── */
+.obs-glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+:root .obs-glass {
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* ─── Module Container ──────────────────────────────────────────────────── */
+.obs-module {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.obs-module-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+}
+
+.obs-module-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+
+.obs-module-link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition: color 0.15s ease;
+  text-decoration: none;
+}
+.obs-module-link:hover {
+  color: var(--foreground);
+}
+
+/* ─── Severity Badges ───────────────────────────────────────────────────── */
+.obs-severity-critical {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.obs-severity-high {
+  background: rgba(249, 115, 22, 0.12);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.2);
+}
+.obs-severity-medium {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+.obs-severity-low {
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+/* ─── Sentiment Indicator ───────────────────────────────────────────────── */
+.obs-sentiment-positive {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+.obs-sentiment-negative {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+.obs-sentiment-neutral {
+  background: rgba(161, 161, 170, 0.12);
+  color: #a1a1aa;
+}
+
+/* ─── Stat Card ─────────────────────────────────────────────────────────── */
+.obs-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 120px;
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+.obs-stat-card:hover {
+  border-color: var(--muted-foreground);
+  transform: translateY(-1px);
+}
+
+.obs-stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.obs-stat-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Category Tag ──────────────────────────────────────────────────────── */
+.obs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+/* ─── Importance Dots ───────────────────────────────────────────────────── */
+.obs-importance {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.obs-importance-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  opacity: 0.3;
+}
+.obs-importance-dot.active {
+  opacity: 1;
+  background: #6366f1;
+}
+
+/* ─── Stats Grid (Responsive) ───────────────────────────────────────────── */
+.obs-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+@media (max-width: 1024px) {
+  .obs-stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .obs-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ─── Dashboard Grid ────────────────────────────────────────────────────── */
+.obs-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 1024px) {
+  .obs-dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 768px) {
+  .obs-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Company Grid ──────────────────────────────────────────────────────── */
+.obs-company-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+@media (max-width: 768px) {
+  .obs-company-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ─── Error State ───────────────────────────────────────────────────────── */
+.obs-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  text-align: center;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.obs-error-retry {
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.obs-error-retry:hover {
+  background: var(--hover);
+}
+
+/* ─── Smooth entrance for modules ───────────────────────────────────────── */
+@keyframes obs-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.obs-animate-in {
+  animation: obs-fade-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Stagger children */
+.obs-stagger > * {
+  opacity: 0;
+  animation: obs-fade-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.obs-stagger > *:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.obs-stagger > *:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.obs-stagger > *:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.obs-stagger > *:nth-child(4) {
+  animation-delay: 0.2s;
+}
+.obs-stagger > *:nth-child(5) {
+  animation-delay: 0.25s;
+}
+.obs-stagger > *:nth-child(6) {
+  animation-delay: 0.3s;
+}
+.obs-stagger > *:nth-child(7) {
+  animation-delay: 0.35s;
+}
+.obs-stagger > *:nth-child(8) {
+  animation-delay: 0.4s;
+}
+.obs-stagger > *:nth-child(9) {
+  animation-delay: 0.45s;
+}
+.obs-stagger > *:nth-child(10) {
+  animation-delay: 0.5s;
+}
+
+/* ─── Search Bar ────────────────────────────────────────────────────────── */
+.obs-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  max-width: 640px;
+  width: 100%;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.obs-search:hover {
+  border-color: var(--muted-foreground);
+}
+.obs-search:focus-within {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.obs-search-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  line-height: 1.4;
+}
+
+/* ─── Language Color Dots ───────────────────────────────────────────────── */
+.obs-lang-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

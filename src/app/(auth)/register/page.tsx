@@ -50,7 +50,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <GlassCard className="p-8 w-full border-white/5">
+    <GlassCard className="p-8 w-full border-border">
       <div className="flex flex-col space-y-2 text-center mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
         <p className="text-sm text-muted-foreground">

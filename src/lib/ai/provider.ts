@@ -11,9 +11,9 @@ export interface LLMProvider {
    */
   name: string;
   /**
-   * Generate a response from the LLM given a prompt.
+   * Generate a response from the LLM given a prompt and an optional system instruction.
    */
-  generate(prompt: string): Promise<string>;
+  generate(prompt: string, systemInstruction?: string): Promise<string>;
 }
 
 /**
@@ -33,8 +33,11 @@ export class GeminiProvider implements LLMProvider {
     this.model = this.genAI.getGenerativeModel({ model: modelName });
   }
 
-  async generate(prompt: string): Promise<string> {
-    const result = await this.model.generateContent(prompt);
+  async generate(prompt: string, systemInstruction?: string): Promise<string> {
+    const model = systemInstruction
+      ? this.genAI.getGenerativeModel({ model: this.model.model, systemInstruction })
+      : this.model;
+    const result = await model.generateContent(prompt);
     // The response object shape may vary; we safely extract text.
     const response = await result.response;
     return response?.text?.() ?? '';

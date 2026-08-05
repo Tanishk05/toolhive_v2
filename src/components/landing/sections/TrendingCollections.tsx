@@ -1,38 +1,13 @@
 import * as React from 'react';
-// import { CollectionService } from '@/services/collection.service';
+import { CollectionService } from '@/services/collection.service';
 import { GlassCard } from '@/components/shared/cards';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import Link from 'next/link';
 
 export async function TrendingCollections() {
-  // Mock data for now until CollectionService is fully populated
-  const collections = [
-    {
-      _id: '1',
-      name: 'Ultimate Marketer Stack',
-      description: 'Everything a modern marketer needs to scale content generation and SEO.',
-      toolCount: 12,
-      upvotes: 342,
-      author: 'Jane Doe',
-    },
-    {
-      _id: '2',
-      name: '10x Developer Tools',
-      description: 'Code generation, debugging, and review tools for senior engineers.',
-      toolCount: 8,
-      upvotes: 289,
-      author: 'John Smith',
-    },
-    {
-      _id: '3',
-      name: 'Startup Founder Pack',
-      description: 'Legal, HR, and go-to-market AI tools for early-stage founders.',
-      toolCount: 15,
-      upvotes: 512,
-      author: 'Alice Johnson',
-    },
-  ];
+  const collectionService = new CollectionService();
+  const collections = await collectionService.getTrendingCollections(3);
 
   return (
     <section className="py-24 relative bg-card/30">
@@ -54,7 +29,7 @@ export async function TrendingCollections() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {collections.map((collection) => (
+          {collections.map((collection: any) => (
             <GlassCard
               key={collection._id}
               className="p-6 flex flex-col h-full group hover:-translate-y-1 transition-all duration-300"
@@ -63,19 +38,21 @@ export async function TrendingCollections() {
                 <div className="p-3 bg-primary/10 text-primary rounded-xl">
                   <Icon name="Folder" size={24} />
                 </div>
-                <div className="flex items-center gap-1 text-sm text-muted-foreground bg-white/5 px-2 py-1 rounded-full">
+                <div className="flex items-center gap-1 text-sm text-muted-foreground bg-foreground/5 px-2 py-1 rounded-full">
                   <Icon name="ArrowUp" size={14} />
                   {collection.upvotes}
                 </div>
               </div>
               <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
-                {collection.name}
+                {collection.title}
               </h3>
               <p className="text-muted-foreground mb-6 flex-grow">{collection.description}</p>
 
-              <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-auto">
-                <span className="text-sm font-medium">{collection.toolCount} Tools</span>
-                <span className="text-sm text-muted-foreground">by {collection.author}</span>
+              <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
+                <span className="text-sm font-medium">{collection.toolIds?.length || 0} Tools</span>
+                <span className="text-sm text-muted-foreground">
+                  by {collection.userId?.name || 'ToolHive'}
+                </span>
               </div>
             </GlassCard>
           ))}

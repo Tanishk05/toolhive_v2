@@ -28,21 +28,21 @@ export default function StudioDashboard() {
       name: 'Workflow Generator',
       description:
         'Map out complex automated workflows and discover the perfect tools to execute them.',
-      href: '#',
+      href: '/studio/workflow-generator',
       icon: Workflow,
       color: 'text-purple-500',
       bg: 'bg-purple-500/10',
-      status: 'Coming Soon',
+      status: 'Stable',
     },
     {
       name: 'Migration Planner',
       description:
         'Plan zero-downtime migrations between software vendors with step-by-step roadmaps.',
-      href: '#',
+      href: '/studio/migration-planner',
       icon: GitMerge,
       color: 'text-orange-500',
       bg: 'bg-orange-500/10',
-      status: 'Coming Soon',
+      status: 'Stable',
     },
   ];
 

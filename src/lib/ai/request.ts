@@ -4,6 +4,7 @@ import { LLMProvider } from './provider';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { env } from 'process';
+import { logger } from '../observability/logger';
 
 /**
  * Simple rate‑limiter using Upstash Redis. Limits to 100 requests per day per user.
@@ -21,6 +22,7 @@ const limiter = new Ratelimit({
 export interface AIRequestOptions {
   userId: string; // unique identifier for the authenticated user
   prompt: string;
+  systemPrompt?: string;
   provider: LLMProvider;
 }
 
@@ -30,6 +32,7 @@ export interface AIRequestOptions {
 export async function sendAIRequest({
   userId,
   prompt,
+  systemPrompt,
   provider,
 }: AIRequestOptions): Promise<string> {
   // Enforce rate limit
@@ -42,10 +45,14 @@ export async function sendAIRequest({
   const sanitized = prompt.replace(/\b[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}\b/g, '[email redacted]');
 
   // Forward to provider
-  const result = await provider.generate(sanitized);
+  const result = await provider.generate(sanitized, systemPrompt);
 
-  // Simple audit log – could be persisted to Mongo later
-  console.log(`[AI] user=${userId} provider=${provider.name} prompt=${sanitized.slice(0, 100)}...`);
+  // Simple audit log
+  logger.info(`AI Generation Request`, {
+    userId,
+    provider: provider.name,
+    promptPreview: sanitized.slice(0, 100) + '...',
+  });
 
   return result;
 }

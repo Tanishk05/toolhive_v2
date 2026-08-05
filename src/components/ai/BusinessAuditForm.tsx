@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
+import { sanitizeHtml } from '@/lib/security/xss';
 
 export const BusinessAuditForm = () => {
   const [description, setDescription] = React.useState('');
@@ -59,7 +60,9 @@ export const BusinessAuditForm = () => {
             <CardTitle>AI Audit Report</CardTitle>
           </CardHeader>
           <CardContent className="prose dark:prose-invert max-w-none">
-            <div dangerouslySetInnerHTML={{ __html: result.replace(/\n/g, '<br/>') }} />
+            <div
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(result.replace(/\n/g, '<br/>')) }}
+            />
           </CardContent>
         </Card>
       )}

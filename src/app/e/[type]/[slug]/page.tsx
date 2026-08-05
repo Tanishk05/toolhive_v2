@@ -124,7 +124,7 @@ export default async function UniversalEntityPage(props: {
       {/* Interactive Knowledge Graph component */}
       <section className="mb-16">
         <h2 className="text-2xl font-bold mb-6">Interactive Knowledge Graph</h2>
-        <div className="h-[400px] md:h-[600px] w-full rounded-2xl border border-border bg-black/50 flex items-center justify-center overflow-hidden">
+        <div className="h-[400px] md:h-[600px] w-full rounded-2xl border border-border bg-card/50 flex items-center justify-center overflow-hidden">
           {graphData ? (
             <KnowledgeGraph data={graphData} />
           ) : (

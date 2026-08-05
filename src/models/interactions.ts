@@ -23,7 +23,7 @@ export interface IReview extends Document {
 const ReviewSchema = new Schema<IReview>(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    targetId: { type: Schema.Types.ObjectId, required: true, index: true },
+    targetId: { type: Schema.Types.ObjectId, required: true, index: true, refPath: 'targetType' },
     targetType: { type: String, enum: ['Tool', 'Workflow'], required: true, index: true },
     rating: { type: Number, required: true, min: 1, max: 5 },
     title: { type: String },
@@ -65,7 +65,7 @@ export interface IBookmark extends Document {
 const BookmarkSchema = new Schema<IBookmark>(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    targetId: { type: Schema.Types.ObjectId, required: true, index: true },
+    targetId: { type: Schema.Types.ObjectId, required: true, index: true, refPath: 'targetType' },
     targetType: {
       type: String,
       enum: ['Tool', 'Workflow', 'Blog', 'Collection'],
@@ -180,7 +180,7 @@ export interface IUserActivity extends Document {
   userId: mongoose.Types.ObjectId;
   targetId: mongoose.Types.ObjectId;
   targetType: 'Tool' | 'Workflow' | 'Collection' | 'Blog';
-  action: 'VIEW' | 'SEARCH' | 'COMPARE';
+  action: 'VIEW' | 'SEARCH' | 'COMPARE' | 'GENERATED_STACK';
   metadata?: Record<string, any>;
   createdAt: Date;
 }
@@ -188,9 +188,13 @@ export interface IUserActivity extends Document {
 const UserActivitySchema = new Schema<IUserActivity>(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    targetId: { type: Schema.Types.ObjectId, index: true },
+    targetId: { type: Schema.Types.ObjectId, index: true, refPath: 'targetType' },
     targetType: { type: String, enum: ['Tool', 'Workflow', 'Collection', 'Blog'] },
-    action: { type: String, enum: ['VIEW', 'SEARCH', 'COMPARE'], required: true },
+    action: {
+      type: String,
+      enum: ['VIEW', 'SEARCH', 'COMPARE', 'GENERATED_STACK'],
+      required: true,
+    },
     metadata: { type: Map, of: Schema.Types.Mixed },
   },
   { timestamps: { createdAt: true, updatedAt: false } }

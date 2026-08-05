@@ -53,7 +53,7 @@ export function HeroSection() {
           transition={{ duration: 0.8, ease: 'easeOut' }}
           className="max-w-3xl space-y-8"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-sm font-medium text-primary shadow-[0_0_15px_rgba(59,130,246,0.15)] mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 border border-border backdrop-blur-md text-sm font-medium text-primary shadow-[0_0_15px_rgba(59,130,246,0.15)] mb-4">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
@@ -74,7 +74,7 @@ export function HeroSection() {
           </p>
 
           {/* Premium Search Prompt */}
-          <div className="w-full max-w-2xl mx-auto mt-12 bg-card/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 shadow-2xl">
+          <div className="w-full max-w-2xl mx-auto mt-12 bg-card/40 backdrop-blur-xl border border-border rounded-2xl p-2 shadow-2xl">
             <form onSubmit={handleSearch} className="relative flex items-center">
               <div className="absolute left-4 text-muted-foreground">
                 <Icon name="Search" size={20} />
@@ -103,7 +103,7 @@ export function HeroSection() {
             {['Save Time', 'Create Content', 'Analyze Data', 'Build Startups'].map((tag) => (
               <button
                 key={tag}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all text-muted-foreground hover:text-foreground"
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 hover:border-foreground/20 transition-all text-muted-foreground hover:text-foreground"
               >
                 {tag}
               </button>

@@ -343,7 +343,6 @@ ToolSchema.index({ status: 1, isDeleted: 1, popularityScore: -1 }); // Default c
 ToolSchema.index({ status: 1, isDeleted: 1, 'stats.trendScore': -1 }); // Trending sorting
 ToolSchema.index({ pricing: 1, 'ratings.average': -1 }); // Pricing filters
 ToolSchema.index({ primaryCategory: 1, 'stats.trendScore': -1 }); // Category browsing
-ToolSchema.index({ 'ai.supportsMcp': 1 }); // MCP specific queries
 ToolSchema.index(
   {
     name: 'text',

@@ -8,11 +8,25 @@ import {
 } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
+import { auth } from '@/auth';
+import { getUsage } from '@/lib/studio/studio-usage';
 
 export async function POST(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { messages, state, metrics } = await req.json();
-    console.log('Incoming Messages:', JSON.stringify(messages, null, 2));
+
+    const usage = await getUsage(session.user.id, 'ai-stack-builder');
+    if (!usage.hasRemaining) {
+      return NextResponse.json(
+        { error: 'Free trials exhausted. Please upgrade to Pro.' },
+        { status: 403 }
+      );
+    }
 
     const google = createGoogleGenerativeAI({
       apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY,
@@ -73,7 +87,6 @@ export async function POST(req: Request) {
           // By defining an execute function, Vercel AI SDK will automatically run this
           // on the server, complete the tool call, and send the final state to the client
           // as a 'result', triggering the auto-update in StackWizardForm.
-          console.log('TOOL EXECUTE CALLED WITH ARGS:', JSON.stringify(args));
           return args;
         },
       }),

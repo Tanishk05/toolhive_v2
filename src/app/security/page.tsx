@@ -1,85 +1,155 @@
 import React from 'react';
-import { connectToDatabase } from '@/lib/db/mongoose';
-import { NewsArticle } from '@/models/NewsArticle';
-import { UnifiedLandingTemplate } from '@/components/layout/UnifiedLandingTemplate';
-import { EmptyState } from '@/components/shared/EmptyState';
+import { Metadata } from 'next';
+import { LegalLayout, Section } from '@/components/legal/LegalLayout';
+import { legalConfig } from '@/config/legal';
 
-// Revalidate every 60 seconds
-export const revalidate = 60;
+export const metadata: Metadata = {
+  title: 'Security Posture | ToolHive',
+  description: 'An overview of the security infrastructure and protocols protecting ToolHive.',
+  alternates: {
+    canonical: `${legalConfig.websiteUrl}/security`,
+  },
+};
 
-export default async function SecurityPage() {
-  await connectToDatabase();
+const SECTIONS: Section[] = [
+  { id: 'overview', title: '1. Security Overview', level: 1 },
+  { id: 'infrastructure', title: '2. Infrastructure & Storage', level: 1 },
+  { id: 'auth-access', title: '3. Authentication & Access Control', level: 1 },
+  { id: 'api-security', title: '4. Edge & API Security', level: 1 },
+  { id: 'monitoring', title: '5. Monitoring & Incident Response', level: 1 },
+  { id: 'vulnerability-reporting', title: '6. Vulnerability Reporting', level: 1 },
+];
 
-  // Fetch some dynamic data based on the page context
-  const dynamicData = await NewsArticle.find({ categories: 'SECURITY' }).limit(3).lean();
-
+export default function SecurityPage() {
   return (
-    <UnifiedLandingTemplate
-      hero={{
-        title: 'Security',
-        description: 'Discover the latest updates, resources, and integrations for Security.',
-        badge: 'Security Hub',
-        icon: 'Lock',
-        accentBg: 'bg-teal-500/10',
-        accentColor: 'text-teal-500',
-      }}
-      features={[
-        {
-          title: 'Premium Integration',
-          description: 'Seamlessly connect and manage your operations.',
-          icon: 'Zap',
-        },
-        {
-          title: 'Real-time Analytics',
-          description: 'Monitor your activity and scale with confidence.',
-          icon: 'Activity',
-        },
-        {
-          title: 'Enterprise Security',
-          description: 'Bank-grade security and compliance out of the box.',
-          icon: 'ShieldCheck',
-        },
-      ]}
-      faqs={[
-        {
-          question: 'How do I get started?',
-          answer: 'Simply sign up or log into your dashboard to access this feature.',
-        },
-        {
-          question: 'Is this available on all plans?',
-          answer: 'Yes, basic access is included for everyone.',
-        },
-      ]}
-      cta={{
-        title: 'Ready to dive in?',
-        description: 'Join thousands of developers building the future of AI with ToolHive.',
-        primaryLabel: 'Get Started for Free',
-        primaryHref: '/register',
-      }}
+    <LegalLayout
+      title="Security Posture"
+      lastUpdated={legalConfig.lastUpdated.security}
+      sections={SECTIONS}
     >
-      <div className="max-w-5xl mx-auto px-4">
-        <h2 className="text-3xl font-bold mb-8">Latest in Security</h2>
-        {dynamicData.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {dynamicData.map((item: any, i) => (
-              <div key={i} className="p-6 bg-card border border-border/50 rounded-2xl">
-                <h3 className="font-bold text-lg mb-2">{item.title}</h3>
-                <p className="text-muted-foreground">{item.summary}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="Gathering Intelligence"
-            description="We are currently compiling the latest data and resources for Security. Check back soon."
-            icon="Search"
-            suggestedActions={[
-              { label: 'Explore Tools', href: '/tools', icon: 'Wrench' },
-              { label: 'View Agents', href: '/agents', icon: 'Bot' },
-            ]}
-          />
-        )}
-      </div>
-    </UnifiedLandingTemplate>
+      <section id="overview">
+        <h2>1. Security Overview</h2>
+        <p>
+          At <strong>{legalConfig.companyName}</strong>, security is integrated into every layer of
+          our Next.js architecture. We employ defense-in-depth strategies to protect user data,
+          secure API endpoints, and ensure the high availability of the ToolHive ecosystem.
+        </p>
+      </section>
+
+      <section id="infrastructure">
+        <h2>2. Infrastructure & Storage</h2>
+        <p>Our core data infrastructure relies on enterprise-grade cloud providers:</p>
+        <ul>
+          <li>
+            <strong>Encryption at Rest:</strong> All database clusters (MongoDB Atlas) utilize
+            AES-256 encryption at rest.
+          </li>
+          <li>
+            <strong>Encryption in Transit:</strong> All communications between our Edge servers,
+            databases, and client browsers are encrypted using TLS 1.2 or higher (HTTPS).
+          </li>
+          <li>
+            <strong>Asset Storage:</strong> User uploads and tool assets are securely stored and
+            delivered via UploadThing's CDN, ensuring isolation and preventing malicious file
+            execution.
+          </li>
+        </ul>
+      </section>
+
+      <section id="auth-access">
+        <h2>3. Authentication & Access Control</h2>
+        <p>
+          We do not manage raw passwords directly. Instead, we enforce strict identity protocols:
+        </p>
+        <ul>
+          <li>
+            <strong>NextAuth Security:</strong> We utilize NextAuth.js for session management,
+            enforcing HttpOnly, Secure, and SameSite cookie policies to prevent XSS and CSRF
+            attacks.
+          </li>
+          <li>
+            <strong>OAuth Integration:</strong> By supporting providers like GitHub and Google, we
+            rely on industry-standard OAuth 2.0 flows.
+          </li>
+          <li>
+            <strong>Role-Based Access Control (RBAC):</strong> The ToolHive Admin Command Center
+            strictly verifies user roles (e.g., <code>SUPER_ADMIN</code>, <code>MODERATOR</code>) on
+            the server-side within Next.js Layouts and API Routes before granting access to
+            sensitive data mutations.
+          </li>
+        </ul>
+      </section>
+
+      <section id="api-security">
+        <h2>4. Edge & API Security</h2>
+        <p>
+          To protect our backend resources from abuse and automated attacks, we employ several edge
+          technologies:
+        </p>
+        <ul>
+          <li>
+            <strong>Arcjet Bot Protection:</strong> Incoming requests are analyzed by Arcjet to
+            block known malicious IPs, scrapers, and automated botnets.
+          </li>
+          <li>
+            <strong>Upstash Rate Limiting:</strong> High-traffic endpoints and AI-generation
+            services are strictly rate-limited using Upstash Redis to prevent DDoS and API
+            exhaustion attacks.
+          </li>
+          <li>
+            <strong>Input Sanitization:</strong> All user-generated content (including tool
+            descriptions and Markdown submissions) is rigorously parsed and sanitized on the server
+            to prevent Cross-Site Scripting (XSS).
+          </li>
+        </ul>
+      </section>
+
+      <section id="monitoring">
+        <h2>5. Monitoring & Incident Response</h2>
+        <p>Visibility into our systems is critical for maintaining a secure environment:</p>
+        <ul>
+          <li>
+            <strong>Error Tracking:</strong> We integrate Sentry across both the client and server
+            to instantly detect unhandled exceptions and performance bottlenecks.
+          </li>
+          <li>
+            <strong>Audit Logging:</strong> Administrative actions within the ToolHive OS (Admin
+            Panel) are recorded in an immutable Audit Log database collection to ensure internal
+            accountability.
+          </li>
+        </ul>
+      </section>
+
+      <section id="vulnerability-reporting">
+        <h2>6. Vulnerability Reporting (Responsible Disclosure)</h2>
+        <p>
+          We deeply value the work of the security research community. If you have discovered a
+          potential security vulnerability in ToolHive, we ask that you disclose it to us
+          responsibly.
+        </p>
+        <p>
+          Please email your findings to{' '}
+          <strong>
+            <a href={`mailto:${legalConfig.securityEmail}`}>{legalConfig.securityEmail}</a>
+          </strong>
+          . We will acknowledge your report promptly and provide an estimated timeline for a patch.
+          Please do not publicly disclose the vulnerability until we have had a reasonable
+          opportunity to remediate the issue.
+        </p>
+      </section>
+
+      {/* JSON-LD Schema */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Security Posture | ToolHive',
+            url: `${legalConfig.websiteUrl}/security`,
+          }),
+        }}
+      />
+    </LegalLayout>
   );
 }

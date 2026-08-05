@@ -1,21 +1,19 @@
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { NewsArticle } from '@/models/NewsArticle';
+import { NewsService } from '@/services/observatory';
 import { GraphBuilder } from '@/lib/intelligence/graph-builder';
 import { slugify } from '@/utils';
 import { successResponse, errorResponse } from '@/lib/api-response';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 180; // 3 minutes ISR
+
 export async function GET(request: Request) {
   try {
-    await connectToDatabase();
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
-    const category = searchParams.get('category');
+    const limit = parseInt(searchParams.get('limit') || '15', 10);
 
-    const query: any = { status: 'PUBLISHED' };
-    if (category) query.categories = category;
-
-    const articles = await NewsArticle.find(query).sort({ publishedAt: -1 }).limit(limit);
-
+    const articles = await NewsService.getBreakingNews(Math.min(limit, 50));
     return successResponse(articles);
   } catch (error) {
     return errorResponse('Failed to fetch news', error);

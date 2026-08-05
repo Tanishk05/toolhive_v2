@@ -6,6 +6,9 @@ import { cn } from '@/utils';
 import { Icon } from '../ui/icon';
 import { VARIANTS } from '@/lib/motion';
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
+import { searchFreeTools } from '@/config/free-tools';
+import * as LucideIcons from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 export function CommandPalette() {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -42,6 +45,9 @@ export function CommandPalette() {
     }
   }, [isOpen]);
 
+  // Search free tools
+  const freeToolResults = search.trim() ? searchFreeTools(search).slice(0, 5) : [];
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -63,7 +69,7 @@ export function CommandPalette() {
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
             className={cn(
-              'relative z-[100] w-[95%] max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-10px_rgba(0,0,0,0.5)]'
+              'relative z-[100] w-[95%] max-w-2xl overflow-hidden rounded-2xl border border-border bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-10px_rgba(0,0,0,0.5)]'
             )}
           >
             <div className="flex items-center border-b border-border/50 px-4">
@@ -97,11 +103,41 @@ export function CommandPalette() {
                     dashboard.
                   </p>
                 </div>
+              ) : freeToolResults.length > 0 ? (
+                <div className="space-y-1">
+                  <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Free Tools
+                  </div>
+                  {freeToolResults.map((tool) => {
+                    const ToolIcon = (LucideIcons as any)[tool.icon] || Sparkles;
+                    return (
+                      <button
+                        key={tool.slug}
+                        onClick={() => {
+                          closePalette();
+                          setSearch('');
+                          window.location.href = `/free-tools/${tool.slug}`;
+                        }}
+                        className="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-muted/50 transition-colors text-left"
+                      >
+                        <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                          <ToolIcon className="h-4.5 w-4.5 text-foreground" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-sm text-foreground">{tool.name}</div>
+                          <div className="text-xs text-muted-foreground truncate">
+                            {tool.tagline}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               ) : (
                 <div className="p-8 text-center text-sm text-muted-foreground flex flex-col items-center">
                   <Icon name="SearchX" size={32} className="mb-4 opacity-50" />
                   <p className="text-lg font-medium text-foreground">
-                    No results found for "{search}"
+                    No results found for &quot;{search}&quot;
                   </p>
                   <p className="mt-2">Try adjusting your search or browse the directory.</p>
                 </div>

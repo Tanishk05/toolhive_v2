@@ -64,7 +64,7 @@ export function EmptyState({
                   href={item.href}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-background border border-white/5 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-white/10 hover:shadow-md transition-all duration-300"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-background border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:border-foreground/10 hover:shadow-md transition-all duration-300"
                 >
                   {item.icon && <Icon name={item.icon as any} size={14} />}
                   {item.label}

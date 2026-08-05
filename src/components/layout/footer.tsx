@@ -17,27 +17,24 @@ const FOOTER_LINKS = {
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Organizations', href: '/organizations' },
     { name: 'Collections', href: '/collections' },
-    { name: 'Enterprise', href: '/enterprise' },
-    { name: 'Pricing', href: '/pricing' },
-  ],
-  Developers: [
-    { name: 'Documentation', href: '/docs' },
-    { name: 'API Reference', href: '/docs/api' },
-    { name: 'SDKs', href: '/docs/sdks' },
-    { name: 'GitHub Integration', href: '/docs/github' },
   ],
   Resources: [
     { name: 'Observatory (News)', href: '/observatory' },
     { name: 'Research Papers', href: '/research' },
     { name: 'Community', href: '/community' },
-    { name: 'Guides & Tutorials', href: '/guides' },
-    { name: 'Help Center', href: '/help' },
   ],
   Legal: [
     { name: 'Privacy Policy', href: '/privacy' },
     { name: 'Terms of Service', href: '/terms' },
     { name: 'Cookie Policy', href: '/cookie-policy' },
     { name: 'Security', href: '/security' },
+  ],
+  'Free Utilities': [
+    { name: 'All Free Tools', href: '/free-tools' },
+    { name: 'Password Generator', href: '/free-tools/password-generator' },
+    { name: 'JSON Formatter', href: '/free-tools/json-formatter' },
+    { name: 'UUID Generator', href: '/free-tools/uuid-generator' },
+    { name: 'Color Palette', href: '/free-tools/color-palette-generator' },
   ],
 };
 
@@ -79,7 +76,7 @@ export function Footer() {
         <div className="w-full h-px bg-border/30 mb-16" />
 
         {/* Links Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 lg:gap-8 mb-20">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 lg:gap-8 mb-20">
           {Object.entries(FOOTER_LINKS).map(([category, links]) => (
             <div key={category} className="space-y-6">
               <h3 className="font-bold text-foreground text-sm uppercase tracking-wider">

@@ -69,7 +69,7 @@ export function WorkflowCard({ workflow, className, bookmarked = false }: Workfl
             {workflow.timeSaved && (
               <Badge
                 variant="outline"
-                className="font-normal border-white/10 flex items-center gap-1"
+                className="font-normal border-border/50 flex items-center gap-1"
               >
                 <Clock className="h-3 w-3" />
                 Saves {workflow.timeSaved}

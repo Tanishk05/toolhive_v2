@@ -67,7 +67,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
         ]}
         lastSaved={new Date(serializedStack.createdAt).toLocaleDateString()}
       />
-      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-[#0A0A0A] pb-32 w-full">
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-background pb-32 w-full">
         <main className="max-w-4xl mx-auto px-8 pt-16">
           {/* Project Header */}
           <div className="mb-16">
@@ -90,17 +90,17 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
               </h2>
             </div>
 
-            <div className="relative pl-6 space-y-6 before:absolute before:inset-y-4 before:left-[27px] before:w-[2px] before:bg-white/5">
+            <div className="relative pl-6 space-y-6 before:absolute before:inset-y-4 before:left-[27px] before:w-[2px] before:bg-border">
               {serializedStack.recommendedStack.map((tool: any, idx: number) => {
                 const Icon = ICONS[idx % ICONS.length];
                 return (
                   <div key={idx} className="relative flex items-start gap-8 group">
-                    <div className="absolute -left-[35px] top-4 w-4 h-4 rounded-full bg-[#0A0A0A] border-[3px] border-primary group-hover:scale-125 transition-transform" />
+                    <div className="absolute -left-[35px] top-4 w-4 h-4 rounded-full bg-background border-[3px] border-primary group-hover:scale-125 transition-transform" />
 
-                    <div className="flex-1 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl p-6 transition-all hover:bg-white/5 group-hover:-translate-y-0.5">
+                    <div className="flex-1 bg-foreground/[0.02] border border-border hover:border-foreground/10 rounded-2xl p-6 transition-all hover:bg-foreground/5 group-hover:-translate-y-0.5">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-xl bg-foreground/5 border border-border flex items-center justify-center">
                             <Icon className="w-4 h-4 text-primary" />
                           </div>
                           <div>
@@ -116,7 +116,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                         {tool.entityId && (
                           <Link
                             href={`/tools/${tool.entityId}`}
-                            className="p-2 bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground rounded-lg transition-colors"
+                            className="p-2 bg-foreground/5 hover:bg-foreground/10 text-muted-foreground hover:text-foreground rounded-lg transition-colors"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </Link>
@@ -128,7 +128,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                       </p>
 
                       {tool.alternatives && tool.alternatives.length > 0 && (
-                        <div className="flex items-center gap-3 pt-4 border-t border-white/5">
+                        <div className="flex items-center gap-3 pt-4 border-t border-border">
                           <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">
                             Alternatives:
                           </span>
@@ -136,7 +136,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                             {tool.alternatives.map((alt: string, i: number) => (
                               <span
                                 key={i}
-                                className="text-[11px] font-medium text-muted-foreground/70 bg-white/5 px-2 py-0.5 rounded border border-white/5"
+                                className="text-[11px] font-medium text-muted-foreground/70 bg-foreground/5 px-2 py-0.5 rounded border border-border"
                               >
                                 {alt}
                               </span>
@@ -153,7 +153,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
 
           {/* Cost & Analysis */}
           <section className="mb-24 grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div className="md:col-span-5 bg-white/[0.02] border border-white/5 rounded-2xl p-8 flex flex-col justify-center relative overflow-hidden">
+            <div className="md:col-span-5 bg-foreground/[0.02] border border-border rounded-2xl p-8 flex flex-col justify-center relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-[50px] pointer-events-none" />
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -174,7 +174,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
               </p>
             </div>
 
-            <div className="md:col-span-7 bg-white/[0.02] border border-white/5 rounded-2xl p-8">
+            <div className="md:col-span-7 bg-foreground/[0.02] border border-border rounded-2xl p-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 h-full">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-4">
@@ -235,7 +235,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
 
           {/* Marketplace & Learning */}
           <section className="mb-24 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-8">
+            <div className="bg-foreground/[0.02] border border-border rounded-2xl p-8">
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
@@ -243,7 +243,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                 </h2>
               </div>
               <div className="space-y-4">
-                <div className="flex items-center gap-4 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                <div className="flex items-center gap-4 p-4 bg-foreground/5 rounded-xl border border-border hover:bg-foreground/10 transition-colors cursor-pointer group">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                     <Layers className="w-5 h-5" />
                   </div>
@@ -254,7 +254,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                <div className="flex items-center gap-4 p-4 bg-foreground/5 rounded-xl border border-border hover:bg-foreground/10 transition-colors cursor-pointer group">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                     <Database className="w-5 h-5" />
                   </div>
@@ -270,7 +270,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
               </div>
             </div>
 
-            <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-8">
+            <div className="bg-foreground/[0.02] border border-border rounded-2xl p-8">
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
@@ -312,7 +312,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                 Deployment Checklist
               </h2>
             </div>
-            <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-8">
+            <div className="bg-foreground/[0.02] border border-border rounded-2xl p-8">
               <div className="space-y-4">
                 {[
                   'Configure environment variables across all services',
@@ -322,7 +322,7 @@ export default async function StackResultPage({ params }: { params: Promise<{ id
                   'Configure custom domain and SSL certificates',
                 ].map((task, i) => (
                   <label key={i} className="flex items-start gap-3 cursor-pointer group">
-                    <div className="w-4 h-4 rounded border border-white/20 mt-0.5 flex items-center justify-center group-hover:border-primary transition-colors">
+                    <div className="w-4 h-4 rounded border border-border mt-0.5 flex items-center justify-center group-hover:border-primary transition-colors">
                       {/* Checkmark hidden by default */}
                     </div>
                     <span className="text-[13px] text-foreground/80 group-hover:text-foreground transition-colors">
